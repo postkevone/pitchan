@@ -1,0 +1,11 @@
+.claude/*
+build/dist/*
+node_modules/*
+conjugations_csv/*
+
+chrome_key.pem
+
+package.json
+package-lock.json
+
+CLAUDE.md

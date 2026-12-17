@@ -1,0 +1,258 @@
+:root {
+  --bg-body: #222222;
+  --bg-surface: #444444;
+  --bg-input: #333333;
+
+  --text-main: #eeeeee;
+  --text-muted: #bbbbbb;
+
+  --border-main: #555555;
+  --border-input: #666666;
+
+  --primary-color: #2196f3;
+
+  --space-xs: 5px;
+  --space-sm: 8px;
+  --space-md: 10px;
+
+  --radius: 4px;
+  --font-base: 13px;
+
+  --btn-height: 34px;
+
+  --page-min-width: 870px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  height: 100%;
+  overflow: auto;
+  font-family: sans-serif;
+  font-size: var(--font-base);
+  background: var(--bg-body);
+  color: var(--text-main);
+}
+
+.preview-page {
+  min-width: var(--page-min-width);
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: var(--space-md);
+  height: 100%;
+  padding: var(--space-md);
+}
+
+.editor-pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  min-height: 0;
+}
+
+.preview-input {
+  height: 28vh;
+  min-height: 80px;
+  resize: vertical;
+  padding: var(--space-md);
+
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius);
+
+  font-family: inherit;
+  font-size: 16px;
+  line-height: 1.6;
+  outline: none;
+}
+
+.preview-input:focus {
+  border-color: var(--primary-color);
+}
+
+.preview-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.preview-btn,
+.field,
+.segmented {
+  flex: 0 0 auto;
+}
+
+.preview-btn,
+.field-unit {
+  white-space: nowrap;
+}
+
+.segment-check {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.preview-btn {
+  min-width: 190px;
+  height: var(--btn-height);
+  padding: 0 var(--space-md);
+
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius);
+
+  font-family: inherit;
+  font-size: var(--font-base);
+  cursor: pointer;
+  transition: filter 0.15s ease, border-color 0.15s ease;
+}
+
+.preview-btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.preview-btn:focus-visible {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+.preview-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.preview-btn.is-done {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  color: var(--text-muted);
+}
+
+.field-input {
+  width: 72px;
+  height: var(--btn-height);
+  padding: 0 var(--space-md);
+
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius);
+
+  font-family: inherit;
+  font-size: var(--font-base);
+  outline: none;
+}
+
+.field-input:focus {
+  border-color: var(--primary-color);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segment {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 70px;
+  height: var(--btn-height);
+  padding: 0 var(--space-md);
+
+  background: var(--bg-input);
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  transition: filter 0.15s ease;
+}
+
+.segment+.segment {
+  border-left: 1px solid var(--border-main);
+}
+
+.segment:hover {
+  filter: brightness(1.15);
+}
+
+.segment:has(.segment-check:checked) {
+  background: var(--bg-surface);
+  color: var(--text-main);
+}
+
+.segment:has(.segment-check:focus-visible) {
+  color: var(--text-main);
+}
+
+.preview-pane {
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Short text sits in the vertical middle, the way a caption sits over a video;
+   long text starts at the top and scrolls like a document.
+   One rule covers both: min-height (not height) lets the box grow past the pane
+   once the lines outgrow it, and centring only moves what it has room to move.
+   Below that point there is free space and the text is centred in it; past it
+   there is none, so the text stays at the top and .preview-pane scrolls.
+   `safe` is the guard for the crossover — it drops the centring rather than
+   letting an overflowing block push its first line out of the scrollable area,
+   where no scrollbar could bring it back. */
+.preview-pane>.asbplayer-subtitles-container-bottom {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  min-height: 100%;
+  padding: var(--space-md);
+  border-radius: var(--radius);
+}
+
+#preview-output {
+  font-size: var(--preview-font-size, 64px);
+  /* Subtitles sit close together — a caption's second line is part of the same
+     breath as its first. The looser reading line-height used elsewhere on the
+     page made each preview line read as its own paragraph instead. */
+  line-height: 1.2;
+}
+
+#preview-output>span {
+  display: block;
+  /* Keeps an empty line occupying a line's worth of space, so a blank between
+     two captions still shows as the gap the author typed. Matches line-height
+     so a blank line is exactly as tall as a filled one. */
+  min-height: 1.2em;
+}
+
+.align-left {
+  text-align: left;
+}
+
+.align-center {
+  text-align: center;
+}
+
+.align-right {
+  text-align: right;
+}

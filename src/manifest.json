@@ -1,0 +1,91 @@
+{
+  "manifest_version": 3,
+  "name": "Pitchan",
+  "description": "Keep track of your known words and visualize their pitch accent. Supports animebook and asbplayer.",
+  "version": "2.0",
+  "permissions": [
+    "storage",
+    "unlimitedStorage"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_popup": "popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "<all_urls>"
+      ],
+      "all_frames": true,
+      "css": [
+        "styles.css",
+        "conjugator/panel.css"
+      ],
+      "js": [
+        "database/shards.js",
+        "database/word-store.js",
+        "database/conjugation-store.js",
+        "database/sentence-store.js",
+        "content/constants.js",
+        "conjugator/registry.js",
+        "conjugator/godan-endings.js",
+        "conjugator/rules/godan-heiban-a.js",
+        "conjugator/rules/godan-heiban-b.js",
+        "conjugator/rules/godan-kifuku-a.js",
+        "conjugator/rules/godan-kifuku-b.js",
+        "conjugator/rules/godan-kifuku-s.js",
+        "conjugator/rules/ichidan-heiban.js",
+        "conjugator/rules/ichidan-kifuku-a.js",
+        "conjugator/rules/ichidan-kifuku-b.js",
+        "conjugator/rules/ichidan-kifuku-s.js",
+        "conjugator/rules/aru.js",
+        "conjugator/rules/kuru.js",
+        "conjugator/rules/suru-heiban.js",
+        "conjugator/rules/suru-kifuku.js",
+        "conjugator/rules/adjective-heiban-3.js",
+        "conjugator/rules/adjective-heiban-4.js",
+        "conjugator/rules/adjective-kifuku-2.js",
+        "conjugator/rules/adjective-kifuku-3.js",
+        "conjugator/rules/adjective-kifuku-4.js",
+        "conjugator/rules/adjective-kifuku-shii.js",
+        "conjugator/rules/adjective-kifuku-s.js",
+        "conjugator/rules/adjective-sugiru.js",
+        "conjugator/rules/chau-heiban.js",
+        "conjugator/rules/chau-kifuku.js",
+        "conjugator/rules/toku-heiban.js",
+        "conjugator/rules/toku-kifuku.js",
+        "conjugator/cell-exceptions.js",
+        "conjugator/engine.js",
+        "conjugator/report.js",
+        "content/inflective-editor.js",
+        "content/match-picker.js",
+        "content/settings.js",
+        "content/style-manager.js",
+        "content/video-manager.js",
+        "content/pitch-storage.js",
+        "content/subtitle-scanner.js",
+        "content/note-editor.js",
+        "content/pitch-ui.js",
+        "content/main.js"
+      ]
+    }
+  ],
+  "icons": {
+    "16": "icons/icon_16.png",
+    "32": "icons/icon_32.png",
+    "48": "icons/icon_48.png",
+    "128": "icons/icon_128.png"
+  },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "pitch@chan.com",
+      "data_collection_permissions": {
+        "required": [
+          "none"
+        ]
+      }
+    }
+  }
+}

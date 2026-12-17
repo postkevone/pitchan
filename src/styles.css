@@ -1,0 +1,998 @@
+/* ==========================================================================
+   1. CSS Variables & Theme
+   ========================================================================== */
+:root {
+   /* UI Colors for the Floating Popup */
+   --ab-bg-panel: #222222;
+   /* Solid dark grey for the button panel */
+   --ab-bg-btn: #333333;
+   /* Default button background */
+
+   /* State Colors */
+   --ab-color-danger: #f44336;
+   /* Red for Delete */
+   --ab-color-cancel: #aaaaaa;
+   /* Grey for Escape/Cancel */
+   --ab-border-cancel: #555555;
+
+   /* Interaction */
+   --ab-btn-hover-scale: 1.1;
+   --ab-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* ==========================================================================
+   2. Word Styling (Pitch Highlights)
+   ========================================================================== */
+.current-caption,
+#preview-output {
+   text-shadow: rgb(0, 0, 0) 0px 0px 3px, rgb(0, 0, 0) 0px 0px 3px, rgb(0, 0, 0) 0px 0px 3px, rgb(0, 0, 0) 0px 0px 3px;
+}
+
+/* Spacing:
+   Add a tiny margin between known words. This makes it visually easier 
+   to see where one word ends and the next begins, which helps when 
+   selecting text to add to the database.
+*/
+.pitch-0,
+.pitch-1,
+.pitch-n,
+.pitch-o,
+.pitch-k,
+.pitch-x,
+.no-pitch {
+   margin: 0 2px;
+}
+
+.pitch-n:has(+ .mora-drop) {
+   margin: 0 0 0 2px;
+}
+
+/* An affix bracket sits flush against its word, so the word's own margin on
+   that side would stack with the bracket's and open a gap that reads as a word
+   break. Both flanks need a rule: the sibling combinator for the bracket that
+   leads, :has() for the one that trails.
+   This block must stay AFTER the mora rule above: for a word carrying several
+   markers the selectors tie on specificity, so source order is what decides. */
+.affix-before+.pitch-0,
+.affix-before+.pitch-1,
+.affix-before+.pitch-n,
+.affix-before+.pitch-o,
+.affix-before+.pitch-k,
+.affix-before+.pitch-x,
+.affix-before+.no-pitch {
+   margin-left: 0;
+}
+
+.pitch-0:has(+.affix-after),
+.pitch-1:has(+.affix-after),
+.pitch-n:has(+.affix-after),
+.pitch-o:has(+.affix-after),
+.pitch-k:has(+.affix-after),
+.pitch-x:has(+.affix-after),
+.no-pitch:has(+.affix-after),
+.mora-drop:has(+.affix-after) {
+   margin-right: 0;
+}
+
+/* The gap that separates a word's marks from whatever stands on the far side of
+   them. A word can carry several marks on one flank, and they belong to the same
+   word — so the gap goes on the outside of the run only. Written as "every mark
+   gets it, then the ones inside a run give it back", which is shorter than
+   spelling out what "first" and "last" mean and reads the same way.
+
+   Every rule down to the end of this run names all three places a caption is
+   drawn. The gap is half a word boundary — the neighbouring word gives up its
+   own margin on this flank, since the mark belongs to the word on the other
+   side — so a scope left out of the list is not a place with no gap, it is a
+   place where the boundary comes out half width. The Live Preview was exactly
+   that until it was added here. */
+.pitch-clone .affix-before::before,
+.current-caption .affix-before::before,
+#preview-output .affix-before::before {
+   margin-left: 2px;
+}
+
+/* Not the first of its run: the mark before it is its own word's, so a gap here
+   would break one word's marks into two groups. */
+.pitch-clone .affix-before+.affix-before::before,
+.current-caption .affix-before+.affix-before::before,
+#preview-output .affix-before+.affix-before::before {
+   margin-left: 0;
+}
+
+/* First of its run, but a Set's brace stands to its left. The brace already
+   spaces the group, and the mark sits flush inside it. */
+.pitch-clone .set-bracket+.affix-before::before,
+.current-caption .set-bracket+.affix-before::before,
+#preview-output .set-bracket+.affix-before::before {
+   margin-left: 0;
+}
+
+/* The mirror of the two rules above, on the other flank: every 後 mark takes the
+   gap unless a brace closes the group immediately after it. */
+.pitch-clone .affix-after:not(:has(+ .set-bracket))::after,
+.current-caption .affix-after:not(:has(+ .set-bracket))::after,
+#preview-output .affix-after:not(:has(+ .set-bracket))::after {
+   margin-right: 2px;
+}
+
+/* Not the last of its run. This ties with the rule above on specificity — an
+   inner mark matches both, since the mark that follows it is not a brace — so it
+   must stay AFTER it, where source order decides. */
+.pitch-clone .affix-after:has(+ .affix-after)::after,
+.current-caption .affix-after:has(+ .affix-after)::after,
+#preview-output .affix-after:has(+ .affix-after)::after {
+   margin-right: 0;
+}
+
+/* A Set's own marks take no gap at all. They stand outside the braces and
+   describe the whole group, so they belong with the braces, which are drawn
+   flush against everything they touch — a mark there spacing itself the way a
+   word's mark does would push the group apart at exactly the seam that is
+   supposed to read as tight.
+   Set marks are the ones carrying data-set-word; every other mark belongs to a
+   single word and keeps the spacing above. This ties with both rules above on
+   specificity, so it must stay after them. */
+.pitch-clone .symbol-mark[data-set-word]::before,
+.pitch-clone .symbol-mark[data-set-word]::after,
+.current-caption .symbol-mark[data-set-word]::before,
+.current-caption .symbol-mark[data-set-word]::after,
+#preview-output .symbol-mark[data-set-word]::before,
+#preview-output .symbol-mark[data-set-word]::after {
+   margin-left: 0;
+   margin-right: 0;
+}
+
+/* The other half of it: the neighbour gives up its own margin too, the way it
+   already does beside a brace. Without this the gap is merely halved — the word
+   before a 前 mark, or after a 後 one, still opens 2px of its own. */
+.pitch-0:has(+ .symbol-mark[data-set-word]),
+.pitch-1:has(+ .symbol-mark[data-set-word]),
+.pitch-n:has(+ .symbol-mark[data-set-word]),
+.pitch-o:has(+ .symbol-mark[data-set-word]),
+.pitch-k:has(+ .symbol-mark[data-set-word]),
+.pitch-x:has(+ .symbol-mark[data-set-word]),
+.no-pitch:has(+ .symbol-mark[data-set-word]),
+.mora-drop:has(+ .symbol-mark[data-set-word]) {
+   margin-right: 0;
+}
+
+.symbol-mark[data-set-word]+.pitch-0,
+.symbol-mark[data-set-word]+.pitch-1,
+.symbol-mark[data-set-word]+.pitch-n,
+.symbol-mark[data-set-word]+.pitch-o,
+.symbol-mark[data-set-word]+.pitch-k,
+.symbol-mark[data-set-word]+.pitch-x,
+.symbol-mark[data-set-word]+.no-pitch {
+   margin-left: 0;
+}
+
+.pitch-clone .pitch-0,
+.pitch-clone .pitch-1,
+.pitch-clone .pitch-n,
+.pitch-clone .pitch-o,
+.pitch-clone .pitch-k,
+.pitch-clone .pitch-x,
+.pitch-clone .no-pitch,
+.current-caption .pitch-0,
+.current-caption .pitch-1,
+.current-caption .pitch-n,
+.current-caption .pitch-o,
+.current-caption .pitch-k,
+.current-caption .pitch-x,
+.current-caption .no-pitch,
+#preview-output .pitch-0,
+#preview-output .pitch-1,
+#preview-output .pitch-n,
+#preview-output .pitch-o,
+#preview-output .pitch-k,
+#preview-output .pitch-x,
+#preview-output .no-pitch,
+.pitch-clone .mora-drop,
+.current-caption .mora-drop,
+#preview-output .mora-drop,
+/* The bracket glyph carries the chip, not the whole mark: it is the part that
+   shows which word the affix hangs off, so tinting it groups the bracket with
+   its word instead of leaving it floating between two of them.
+   A Set's own marks are excluded. They sit outside the braces, describing the
+   whole group rather than any one word, so a chip there would tie them to
+   whichever piece they happen to sit next to — the opposite of what they mean.
+   Sets carry data-set-word; every other mark does not. */
+.pitch-clone .affix-before:not([data-set-word])::before,
+.pitch-clone .affix-before:not([data-set-word])::after,
+.pitch-clone .affix-after:not([data-set-word])::before,
+.pitch-clone .affix-after:not([data-set-word])::after,
+.current-caption .affix-before:not([data-set-word])::before,
+.current-caption .affix-before:not([data-set-word])::after,
+.current-caption .affix-after:not([data-set-word])::before,
+.current-caption .affix-after:not([data-set-word])::after,
+#preview-output .affix-before:not([data-set-word])::before,
+#preview-output .affix-before:not([data-set-word])::after,
+#preview-output .affix-after:not([data-set-word])::before,
+#preview-output .affix-after:not([data-set-word])::after {
+   /* The color alone, never the `background` shorthand: the marks under an
+      overridden Set piece are background layers on these same spans, and the
+      shorthand would reset their `background-image` to none — from a selector
+      carrying an id or two classes, which outranks the one that drew them. */
+   background-color: rgba(255, 255, 255, .15)
+}
+
+.pitch-clone .inflective-chip,
+.current-caption .inflective-chip,
+#preview-output .inflective-chip {
+   background-color: var(--ab-inflective-bg);
+}
+
+.pitch-clone .inflective-mark:not([data-set-word])::before,
+.pitch-clone .inflective-mark:not([data-set-word])::after,
+.current-caption .inflective-mark:not([data-set-word])::before,
+.current-caption .inflective-mark:not([data-set-word])::after,
+#preview-output .inflective-mark:not([data-set-word])::before,
+#preview-output .inflective-mark:not([data-set-word])::after {
+   background-color: var(--ab-inflective-bg);
+}
+
+.inflective-join-l {
+   margin-left: 0;
+}
+
+.inflective-join-r {
+   margin-right: 0;
+}
+
+.inflective-word:has(+ .mora-drop) {
+   margin-right: 0;
+}
+
+/* Remove word-spacing margins inside transcript sidebars.
+   The attribute selector matches the pitch-* classes only, so the two markers
+   have to be named explicitly or they keep a margin the words around them lost. */
+td.asb-subtitles span[class^="pitch-"],
+td.asb-subtitles span.no-pitch,
+td.asb-subtitles span.mora-drop,
+td.asb-subtitles span.symbol-mark,
+.sidebar-captions span[class^="pitch-"],
+.sidebar-captions span.no-pitch,
+.sidebar-captions span.mora-drop,
+.sidebar-captions span.symbol-mark {
+   margin: 0 !important;
+}
+
+.pitch-clone {
+   padding: 0 10px;
+}
+
+/* ==========================================================================
+   3. Floating Editor UI (Popup)
+   ========================================================================== */
+
+/* Container: Fixed position overlay */
+#ab-pitch-ui {
+   position: fixed;
+   z-index: 2147483647;
+   font-family: sans-serif;
+   display: none;
+   pointer-events: none;
+   /* Stated rather than left to the default: this sheet loads into any page, and
+      a host rule as plain as div { background: ... } would otherwise paint the
+      container the panel inside it is supposed to be the only visible part of. */
+   background: none;
+}
+
+/* Inner Panel: The actual visible box */
+.ab-ui-inner {
+   display: flex;
+   gap: 4px;
+   background: var(--ab-bg-panel);
+   padding: 4px;
+   border-radius: 4px;
+   pointer-events: auto;
+   /* Re-enable clicks for the buttons */
+   box-shadow: var(--ab-shadow);
+}
+
+iframe.yomitan-popup {
+   margin-bottom: 20px;
+}
+
+/* Base Button Style (Square) */
+.cat-btn {
+   width: 28px;
+   height: 28px;
+   border: none;
+   border-radius: 3px;
+   cursor: pointer;
+   color: var(--ab-bg-btn);
+   /* Usually overridden by pitch dynamic colors */
+   font-size: 13px;
+   font-weight: bold;
+   display: flex;
+   align-items: center;
+   justify-content: center;
+   padding: 0;
+   transition: transform 0.1s;
+}
+
+.cat-btn:hover {
+   transform: scale(var(--ab-btn-hover-scale));
+}
+
+.cat-btn:active {
+   transform: scale(0.95);
+}
+
+/* NOTE: Buttons 0-4 have their background colors injected by 
+   StyleManager in content.js to match the user's custom theme. */
+
+/* The buttons that are not a pitch: Set, Symbols, Delete and Escape. Outlined
+   on the panel's own background rather than filled, so only a pitch reads as
+   a color. */
+.btn-set,
+.btn-del,
+.btn-esc {
+   background: var(--ab-bg-btn) !important;
+   color: var(--ab-color-cancel);
+   border: 1px solid var(--ab-border-cancel);
+}
+
+/* Delete Button: the one of them that is a warning, so it carries the danger
+   color on both its text and its outline. */
+.btn-del {
+   color: var(--ab-color-danger);
+   border: 1px solid var(--ab-color-danger);
+}
+
+/* Symbols, Note and the two symbol-role buttons are labelled with a word (Sym,
+   Note, Before, After), which a fixed 28px would clip, so they size to their
+   label like a symbol's button does. */
+#btn-symbols,
+#btn-note,
+.cat-btn[data-symbol-role] {
+   width: auto;
+   min-width: 28px;
+   padding: 0 6px;
+}
+
+/* A user-defined symbol's button in the picker. The same neutral panel
+   background the Set and Esc buttons carry; its text and border color come
+   from StyleManager, keyed on the symbol id. A filled button would read as a
+   pitch, which a symbol need not be — so only the outline carries the color.
+   Sized to its label rather than square: a symbol's name is as long as the user
+   made it, and a fixed 28px would clip it. */
+.btn-symbol {
+   background: var(--ab-bg-btn) !important;
+   border: 1px solid var(--ab-border-cancel);
+   width: auto;
+   min-width: 28px;
+   padding: 0 6px;
+   /* Long names stay on one line rather than opening the panel up */
+   max-width: 120px;
+   overflow: hidden;
+   white-space: nowrap;
+   text-overflow: ellipsis;
+   display: block;
+   line-height: 26px;
+}
+
+/* The Inflective button when it is labelled with the word's reading instead of 3.
+   The reading is drawn in the pitch colors, which would vanish on the filled
+   kifuku-colored background, so the button turns outlined like a symbol's, and sizes
+   to its label. */
+.btn-inflective.btn-inflective-label {
+   background: var(--ab-bg-btn);
+   border-width: 1px;
+   border-style: solid;
+   width: auto;
+   min-width: 28px;
+   padding: 0 6px;
+   white-space: nowrap;
+   font-weight: normal;
+}
+
+.btn-inflective-base {
+   color: var(--ab-color-cancel);
+}
+
+/* Already on this word: clicking it edits or removes rather than attaching a
+   second copy, so it reads as a state rather than as another choice. */
+.btn-symbol.is-attached {
+   background: var(--ab-bg-panel) !important;
+   opacity: 0.75;
+}
+
+/* The one in the edit stage names the symbol being edited rather than offering
+   a choice, so it must not invite a click or look switched off. */
+.btn-symbol:disabled {
+   cursor: default;
+   opacity: 1;
+}
+
+.btn-symbol:disabled:hover {
+   transform: none;
+}
+
+/* ==========================================================================
+   4. Mora Superscript (Nakadaka pitch-drop indicator)
+   ========================================================================== */
+
+/* Unicode superscript number appended after Nakadaka words */
+.mora-drop {
+   user-select: none;
+   margin-right: 2px;
+   cursor: pointer;
+}
+
+/* Render superscript from data attribute (no text node = invisible to Yomitan) */
+.mora-drop::after {
+   content: attr(data-mora);
+}
+
+/* A user-defined symbol's mark. Built and styled like the Set brackets: the
+   glyphs come from pseudo-elements so there is no text node for Yomitan's
+   parser to see, the mark cannot be caught in a selection, and it stays a
+   click target of its own. color comes from StyleManager, which writes one
+   rule per symbol id — the vocabulary is the user's, so there is no fixed set
+   of classes to write here ahead of time. */
+.symbol-mark {
+   user-select: none;
+   cursor: pointer;
+   line-height: 0;
+}
+
+/* A mark carries either a bracket or, for Nakadaka, a subscript drop number —
+   never both, so only one of these pairs ever renders anything.
+   The bracket takes the outer edge, away from the word; the drop number takes
+   the inner one, tight against it. Which pseudo-element that is flips with the
+   side the mark sits on, hence the crossed pairs.
+   attr() on a missing attribute yields nothing, so the unused half collapses to
+   an empty, zero-width box. */
+.affix-before::before,
+.affix-after::after {
+   content: attr(data-bracket);
+}
+
+.affix-before::after,
+.affix-after::before {
+   content: attr(data-mora);
+}
+
+/* A word carrying a note of its own. The note is the span's title, so hovering
+   already shows it; this is the mark that says there is something to hover.
+   Drawn rather than written — an empty pseudo-element with a background, not a
+   glyph — so it stays a dot at any font size and, like every other marker here,
+   leaves no text node for Yomitan's parser to walk into.
+   Absolutely positioned, so it costs no layout: the word keeps the width and the
+   margins the rules above give it, and the dot cannot push a caption's line
+   apart. currentColor paints it in whatever color StyleManager gave the word,
+   so it reads as part of the word rather than as something laid over it.
+   ::before is used because .set-bracket already spends ::after on its brace —
+   this way one rule covers a word span and a Set's closing brace alike. */
+.has-note {
+   position: relative;
+}
+
+/* Centred on the word's own box, which holds the text and nothing else: a
+   word's symbol marks are siblings rather than children — so the spans keep the
+   margins and the sibling rules this sheet is built on — and so a plain 50%
+   here means the middle of the characters, not the middle of the word plus
+   whatever it happens to be wearing. The dot points at the word it belongs to,
+   so the text is what it should sit over, wide mark on one flank or not.
+   An Inflective word is the exception: it is two spans, colored and white, and the
+   dot belongs over both. `emitInflective` puts it on the span holding the word's
+   middle and hands over where that middle is as --note-x. */
+.has-note::before {
+   content: '';
+   position: absolute;
+   left: var(--note-x, 50%);
+   top: -0.2em;
+   transform: translateX(-50%);
+   width: 4px;
+   height: 4px;
+   border-radius: 50%;
+   background: currentColor;
+   /* The dot is a label, not a target: clicks belong to the word under it. */
+   pointer-events: none;
+}
+
+/* Highlight applied to the .pitch-n word span while the mora picker is open */
+.mora-highlight {
+   background: rgba(255, 255, 255, 0.35) !important;
+   border-radius: 2px;
+}
+
+/* ==========================================================================
+   5. Mora Picker Buttons (Floating UI second stage)
+   ========================================================================== */
+
+/* Yellow buttons in the Nakadaka mora selection stage */
+.btn-mora {
+   /* Background is set dynamically by StyleManager */
+   color: var(--ab-bg-btn);
+   /* .cat-btn clears the border. A transparent 1px one keeps the mora buttons
+      the same size as the + and Esc buttons beside them, which are outlined. */
+   border: 1px solid transparent;
+}
+
+/* ==========================================================================
+   6. Utilities
+   ========================================================================== */
+
+/* Used by content.js to hide and show the floating editor */
+.ab-hidden {
+   display: none !important;
+}
+
+/* ==========================================================================
+   7. Set Brackets (Visual delimiters for Set entries)
+   ========================================================================== */
+
+/* Decorative bracket rendered via CSS pseudo-element so it is
+   invisible to Yomitan's text parser and not selectable by the user.
+   It stays click-target-able so clicking it selects the whole Set. */
+.set-bracket {
+   user-select: none;
+   cursor: pointer;
+   /* color comes from StyleManager, which gives brackets the unregistered
+      ("Unknown") color shared with .no-pitch. */
+}
+
+.set-bracket::after {
+   content: attr(data-bracket);
+}
+
+/* A Set piece whose reading a rule replaced keeps every reading it has been
+   given visible as a stack of strips under the text — the newest at the top,
+   directly under the word, and the pitch the piece has standing on its own at
+   the bottom. A piece of a flattened group can be three deep: what the outer
+   Set makes of the group, what the group's own Set made of the piece, and what
+   the piece is by itself. `emitFlatGroup` counts the rows and names them.
+
+   The strips are backgrounds rather than a text-decoration, so they sit at a
+   fixed height under the whole span instead of riding the baseline and being
+   cut through by descenders — and rather than the inset box-shadows they were
+   until the rows had to be told apart, because a shadow cannot be shortened
+   sideways. Spread shrinks a shadow on every side at once, which would paint
+   the accent up the flanks of the text; a background layer takes a size and a
+   position of its own, so a row can stop short of the seam it shares with a
+   neighbour and stay flush everywhere else.
+
+   One layer per row, MARK_ROWS_MAX of them (constants.js: as many as the
+   nesting limit can produce), each spending three variables the scanner's
+   classes write — the color, and the cut on either flank. All three default to
+   a no-op, so a span showing one row pays for one row: the layers below it are
+   transparent, and land off the bottom of the box besides.
+
+   The colors arrive as variables because background-image is one list and a
+   shorthand has no color property to set from outside, the same bargain the
+   shadows made. Nothing is drawn where a color is missing, rather than falling
+   back to currentColor: a row with no color is a row the scanner did not give
+   this span, not a mark it forgot to paint.
+
+   Every strip is --ab-mark-thickness thick. A fixed 2px reads as a line under a
+   subtitle at the size a player usually draws one, and as a hairline under a
+   100px caption, so the thickness steps up with the text: a tenth of the font
+   size, halved, both steps floored to whole pixels, and never below 1px. Under
+   40px that is 1, 40 gives 2, 60 gives 3, 80 gives 4, 100 gives 5.
+   Kept whole-pixel rather than a plain fraction of an em because these are
+   1-to-5px lines, where a fractional height is the difference between a crisp
+   rule and a blurred one.
+   Declared on the element that spends it, not on :root: the value is written in
+   em, and a custom property's units resolve against whoever uses it — the same
+   span, here, so there is nothing to get wrong, and every row of a stack is
+   drawn from one declaration and cannot come out at odds with the row above.
+
+   A background paints inside the padding box, so the strips need room that is
+   not already carrying text: padding-bottom adds one thickness per row.
+   Vertical padding on an inline span grows the padding box without touching the
+   line box, so the strips appear below the text and nothing on the page moves —
+   the same deal the border-bottom this started as was making. Row k sits
+   (rows - 1 - k) thicknesses off the bottom, which puts row 0 at the top of the
+   stack and the oldest reading against the floor. Every span of one group
+   carries the group's row count rather than its own, so a piece with fewer
+   marks reserves the same depth and the rows line up across the group instead
+   of each stack floating up to the text. */
+.pitch-mark {
+   --ab-mark-thickness: max(1px, round(down, round(down, 1em / 10, 1px) / 2, 1px));
+   /* The seam between two marks that are not saying the same thing. Sized like
+      the strips themselves, so the break stays legible at any caption size. */
+   --ab-mark-gap: var(--ab-mark-thickness);
+
+   padding-bottom: calc(var(--ab-mark-rows, 1) * var(--ab-mark-thickness));
+
+   background-origin: padding-box;
+   background-repeat: no-repeat;
+   /* The empty fourth layer is what keeps the word chip off the marks. A
+      background color is clipped by the *bottom* layer's background-clip, and
+      the bottom layer here paints nothing, so it can be clipped to the content
+      box on the color's behalf while the three that do paint keep the whole
+      box. The chip then stops at the text and the strips below it stand on the
+      caption, not on a slab of tint that grows a row taller with every reading
+      the piece has been given. */
+   background-image:
+      linear-gradient(var(--ab-mark-c0, transparent), var(--ab-mark-c0, transparent)),
+      linear-gradient(var(--ab-mark-c1, transparent), var(--ab-mark-c1, transparent)),
+      linear-gradient(var(--ab-mark-c2, transparent), var(--ab-mark-c2, transparent)),
+      none;
+   background-clip: border-box, border-box, border-box, content-box;
+   background-size:
+      calc(100% - var(--ab-cut-l0, 0px) - var(--ab-cut-r0, 0px)) var(--ab-mark-thickness),
+      calc(100% - var(--ab-cut-l1, 0px) - var(--ab-cut-r1, 0px)) var(--ab-mark-thickness),
+      calc(100% - var(--ab-cut-l2, 0px) - var(--ab-cut-r2, 0px)) var(--ab-mark-thickness);
+   background-position:
+      left var(--ab-cut-l0, 0px) bottom calc((var(--ab-mark-rows, 1) - 1) * var(--ab-mark-thickness)),
+      left var(--ab-cut-l1, 0px) bottom calc((var(--ab-mark-rows, 1) - 2) * var(--ab-mark-thickness)),
+      left var(--ab-cut-l2, 0px) bottom calc((var(--ab-mark-rows, 1) - 3) * var(--ab-mark-thickness));
+}
+
+/* How deep the stack this span belongs to is — the group's count, not the
+   span's own. */
+.mark-rows-1 {
+   --ab-mark-rows: 1;
+}
+
+.mark-rows-2 {
+   --ab-mark-rows: 2;
+}
+
+.mark-rows-3 {
+   --ab-mark-rows: 3;
+}
+
+/* The cuts. A row is shortened only on the flank where it meets another mark on
+   the same row that came from another Set — or from no Set, a piece's own
+   reading being its alone — so that a run of marks describing one Set reads as
+   one line and the readings under it read as several. It takes two marks to
+   need a gap between them: the ends of a group take no cut, and neither does a
+   row whose neighbour has nothing on it, where a cut would only shorten the
+   mark against blank space. */
+.mark0-cut-l {
+   --ab-cut-l0: var(--ab-mark-gap);
+}
+
+.mark0-cut-r {
+   --ab-cut-r0: var(--ab-mark-gap);
+}
+
+.mark1-cut-l {
+   --ab-cut-l1: var(--ab-mark-gap);
+}
+
+.mark1-cut-r {
+   --ab-cut-r1: var(--ab-mark-gap);
+}
+
+.mark2-cut-l {
+   --ab-cut-l2: var(--ab-mark-gap);
+}
+
+.mark2-cut-r {
+   --ab-cut-r2: var(--ab-mark-gap);
+}
+
+/* One piece of a subset the Set around it overrides. The group is drawn in one
+   accent but marked in several — one stack per piece of the original — which
+   takes a span each, and spans of the same word must not space themselves
+   apart or the group reads as two words, and a row that should run through
+   would break at every seam. The brackets either side already zero the margins
+   of whatever they touch, so dropping all four is right at the group's edges
+   too.
+
+   The second selector is the same rule again, written to outrank the drop
+   indicator's. `.pitch-n:has(+ .mora-drop)` at the top of this sheet gives a
+   Nakadaka word a left margin while taking its right one, so the superscript
+   hugs the word it belongs to — and it carries a class more than
+   `.set-flat-part` does, so on a flattened group drawn Nakadaka it was winning
+   under the *last* piece and opening a gap in the middle of the group. Matching
+   its specificity hands the decision back to source order, where this rule
+   comes later. The indicator after a flattened group belongs to the whole
+   group, so every piece of it stays flush. */
+.set-flat-part,
+.set-flat-part:has(+ .mora-drop) {
+   margin: 0;
+}
+
+/* A 前 marker on the Set's first sub-word sits between the bracket and the
+   word, which would otherwise stop the rule below matching and open a gap right
+   after the opening brace. */
+.set-bracket+.symbol-mark,
+.set-bracket+.pitch-0,
+.set-bracket+.pitch-1,
+.set-bracket+.pitch-n,
+.set-bracket+.pitch-o,
+.set-bracket+.pitch-k,
+.set-bracket+.pitch-x,
+.set-bracket+.no-pitch {
+   margin-left: 0;
+}
+
+/* .mora-drop is in this list and not in the one above it: a drop indicator can
+   stand between the last piece of a Set and the closing brace, but nothing can
+   stand between an opening brace and a drop indicator. */
+.pitch-0:has(+.set-bracket),
+.pitch-1:has(+.set-bracket),
+.pitch-n:has(+.set-bracket),
+.pitch-o:has(+.set-bracket),
+.pitch-k:has(+.set-bracket),
+.pitch-x:has(+.set-bracket),
+.no-pitch:has(+.set-bracket),
+.mora-drop:has(+.set-bracket) {
+   margin-right: 0;
+}
+
+/* The two rules above see only inside the group now: the container stands
+   between a brace and whatever the caption puts next to the Set, so the word
+   before the opening brace and the one after the closing brace stopped being
+   the brace's siblings. They are the container's, and these say the same thing
+   at that seam — a Set sits flush against the text around it, the braces being
+   separator enough. */
+.pitch-0:has(+.set-group),
+.pitch-1:has(+.set-group),
+.pitch-n:has(+.set-group),
+.pitch-o:has(+.set-group),
+.pitch-k:has(+.set-group),
+.pitch-x:has(+.set-group),
+.no-pitch:has(+.set-group),
+.mora-drop:has(+.set-group) {
+   margin-right: 0;
+}
+
+.set-group+.pitch-0,
+.set-group+.pitch-1,
+.set-group+.pitch-n,
+.set-group+.pitch-o,
+.set-group+.pitch-k,
+.set-group+.pitch-x,
+.set-group+.no-pitch,
+.set-group+.symbol-mark {
+   margin-left: 0;
+}
+
+/* Deliberately nothing reaching inside the container: the pieces of a Set space
+   themselves the way every other word does, from the rules at the top of this
+   sheet. The group is one element, but each piece is still its own entry, and
+   the gap between them is what says so. */
+
+/* ==========================================================================
+   8. Note Editor
+   ========================================================================== */
+
+/* The affix Note pattern holds free text, which a prompt() cannot take: it is
+   single-line, and a note is meant to hold several. So this is a small modal of
+   its own, centred over the page rather than anchored to the word — a textarea
+   pinned beside a subtitle would cover the very line being annotated.
+   It sits at the same z-index as the popup and, unlike it, takes pointer
+   events: the panel is the thing being used, not a pass-through overlay. */
+#ab-note-editor,
+#ab-inflective-editor {
+   position: fixed;
+   inset: 0;
+   z-index: 2147483647;
+   display: none;
+   /* Dims the page so the note reads as a mode, not another floating button */
+   background: rgba(0, 0, 0, 0.45);
+   font-family: sans-serif;
+   /* Centres the panel in both axes without knowing its size */
+   align-items: center;
+   justify-content: center;
+}
+
+#ab-note-editor.is-open,
+#ab-inflective-editor.is-open {
+   display: flex;
+}
+
+.ab-note-panel {
+   background: var(--ab-bg-panel);
+   border-radius: 4px;
+   box-shadow: var(--ab-shadow);
+   padding: 10px;
+   width: min(720px, 90vw);
+   display: flex;
+   flex-direction: column;
+   gap: 10px;
+}
+
+.ab-note-title {
+   color: var(--ab-color-cancel);
+   font-size: 14px;
+   height: 20px;
+}
+
+/* The word the note belongs to, shown in the heading so a note written from a
+   crowded subtitle cannot be attached to the wrong one by mistake. */
+.ab-note-word {
+   color: #eeeeee;
+}
+
+.ab-note-panel textarea {
+   background: var(--ab-bg-btn);
+   color: #eeeeee;
+   border: 1px solid var(--ab-border-cancel);
+   border-radius: 4px;
+   padding: 10px;
+   font-family: inherit;
+   font-size: 14px;
+   /* Vertical only: a wider box would push past the panel it sits in */
+   resize: vertical;
+   min-height: 240px;
+}
+
+.ab-note-panel textarea:focus {
+   outline: none;
+}
+
+.ab-note-actions {
+   display: flex;
+   justify-content: flex-end;
+   gap: 10px;
+}
+
+.ab-note-actions button {
+   background: var(--ab-bg-btn);
+   color: var(--ab-color-cancel);
+   border: 1px solid var(--ab-border-cancel);
+   border-radius: 4px;
+   padding: 6px 8px;
+   font-size: 14px;
+   cursor: pointer;
+}
+
+.ab-note-actions button:hover {
+   filter: brightness(1.3);
+}
+
+.ab-note-actions button:disabled {
+   opacity: 0.5;
+   cursor: default;
+   filter: none;
+}
+
+.ab-inflective-panel {
+   width: min(420px, 90vw);
+}
+
+.ab-inflective-panel:focus {
+   outline: none;
+}
+
+.ab-inflective-modes {
+   display: flex;
+   gap: 10px;
+}
+
+.ab-inflective-mode {
+   flex: 1;
+   background: var(--ab-bg-btn);
+   color: var(--ab-color-cancel);
+   border: 1px solid var(--ab-border-cancel);
+   border-radius: 4px;
+   padding: 6px 8px;
+   font-size: 14px;
+   font-weight: bold;
+   cursor: pointer;
+}
+
+.ab-inflective-mode:disabled {
+   cursor: default;
+}
+
+.ab-inflective-mode:disabled:not(.is-active) {
+   opacity: 0.5;
+}
+
+.ab-inflective-field {
+   display: flex;
+}
+
+.ab-inflective-field input {
+   flex: 1;
+   min-width: 0;
+   background: var(--ab-bg-btn);
+   color: #eeeeee;
+   border: 1px solid var(--ab-border-cancel);
+   border-radius: 4px;
+   padding: 8px 10px;
+   font-family: inherit;
+   font-size: 16px;
+}
+
+.ab-inflective-field input:focus {
+   outline: none;
+   border-color: var(--ab-color-cancel);
+}
+
+.ab-inflective-field input:disabled {
+   opacity: 0.6;
+}
+
+.ab-inflective-set-label {
+   display: none;
+   flex: 1;
+   background: var(--ab-bg-btn);
+   border: 1px solid var(--ab-border-cancel);
+   border-radius: 4px;
+   padding: 8px 10px;
+   font-size: 16px;
+}
+
+.ab-inflective-panel.is-set-entry .ab-inflective-set-label {
+   display: block;
+}
+
+.ab-inflective-panel.is-set-entry [data-inflective-field="term"],
+.ab-inflective-panel.is-set-entry .ab-inflective-modes,
+.ab-inflective-panel.is-set-entry .ab-inflective-reading,
+.ab-inflective-panel.is-set-entry .ab-inflective-preview,
+.ab-inflective-panel.is-set-entry .ab-note-actions {
+   display: none;
+}
+
+.ab-inflective-noun,
+.ab-inflective-compound {
+   background: var(--ab-bg-btn);
+   color: var(--ab-color-cancel);
+   border: 1px solid var(--ab-border-cancel);
+   border-radius: 4px;
+   padding: 6px 8px;
+   font-family: inherit;
+   font-size: 14px;
+   cursor: pointer;
+}
+
+.ab-inflective-noun:hover,
+.ab-inflective-compound:hover {
+   filter: brightness(1.3);
+}
+
+.ab-inflective-nouns {
+   display: flex;
+   gap: 10px;
+}
+
+.ab-inflective-nouns .ab-inflective-noun {
+   flex: 1;
+}
+
+.ab-inflective-nouns.is-hidden,
+.ab-inflective-nouns .ab-inflective-noun.is-hidden,
+.ab-inflective-compound.is-hidden {
+   display: none;
+}
+
+.ab-inflective-compound:disabled {
+   opacity: 0.5;
+   cursor: default;
+   filter: none;
+}
+
+.ab-inflective-preview {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: center;
+   gap: 2px;
+   box-sizing: content-box;
+   min-height: calc(36px * 1.3 + 3px);
+   padding: 10px;
+   background: var(--ab-bg-btn);
+   border-radius: 4px;
+}
+
+.ab-inflective-unit {
+   background: none;
+   border: none;
+   border-bottom: 3px solid transparent;
+   padding: 0 2px;
+   font-family: inherit;
+   font-size: 36px;
+   line-height: 1.3;
+   cursor: pointer;
+}
+
+.ab-inflective-unit.is-drop {
+   border-bottom-color: currentColor;
+}
+
+.ab-inflective-unit:disabled {
+   cursor: default;
+}

@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Conjugator</title>
+  <link rel="stylesheet" href="conjugator.css">
+  <link rel="stylesheet" href="panel.css">
+</head>
+
+<body>
+
+  <main class="conj-page">
+
+    <header class="conj-header">
+      <span class="segmented" id="conj-types"></span>
+      <span class="segmented conj-modes" id="conj-modes"></span>
+      <div class="conj-actions">
+        <button class="conj-btn" id="conj-cancel">Cancel</button>
+        <button class="conj-btn conj-btn-primary" id="conj-apply">Apply</button>
+        <span class="conj-pending" id="conj-pending"></span>
+      </div>
+    </header>
+
+    <div class="conj-table-wrap is-hidden" id="conj-table-wrap">
+      <table class="conj-table" id="conj-table"></table>
+    </div>
+
+  </main>
+
+  <div class="conj-dialog" id="conj-dialog">
+    <div class="conj-dialog-panel">
+      <div class="conj-dialog-title" id="conj-dialog-title"></div>
+      <p class="conj-dialog-text" id="conj-dialog-text"></p>
+      <div class="conj-dialog-actions">
+        <button class="conj-btn" data-dialog="cancel">Cancel</button>
+        <button class="conj-btn conj-btn-danger" data-dialog="confirm">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../database/shards.js"></script>
+  <script src="../database/word-store.js"></script>
+  <script src="../database/conjugation-store.js"></script>
+  <script src="../database/sentence-store.js"></script>
+  <script src="../content/constants.js"></script>
+  <script src="../content/inflective-editor.js"></script>
+  <script src="registry.js"></script>
+  <script src="godan-endings.js"></script>
+  <script src="rules/godan-heiban-a.js"></script>
+  <script src="rules/godan-heiban-b.js"></script>
+  <script src="rules/godan-kifuku-a.js"></script>
+  <script src="rules/godan-kifuku-b.js"></script>
+  <script src="rules/godan-kifuku-s.js"></script>
+  <script src="rules/ichidan-heiban.js"></script>
+  <script src="rules/ichidan-kifuku-a.js"></script>
+  <script src="rules/ichidan-kifuku-b.js"></script>
+  <script src="rules/ichidan-kifuku-s.js"></script>
+  <script src="rules/aru.js"></script>
+  <script src="rules/kuru.js"></script>
+  <script src="rules/suru-heiban.js"></script>
+  <script src="rules/suru-kifuku.js"></script>
+  <script src="rules/adjective-heiban-3.js"></script>
+  <script src="rules/adjective-heiban-4.js"></script>
+  <script src="rules/adjective-kifuku-2.js"></script>
+  <script src="rules/adjective-kifuku-3.js"></script>
+  <script src="rules/adjective-kifuku-4.js"></script>
+  <script src="rules/adjective-kifuku-shii.js"></script>
+  <script src="rules/adjective-kifuku-s.js"></script>
+  <script src="rules/adjective-sugiru.js"></script>
+  <script src="rules/chau-heiban.js"></script>
+  <script src="rules/chau-kifuku.js"></script>
+  <script src="rules/toku-heiban.js"></script>
+  <script src="rules/toku-kifuku.js"></script>
+  <script src="cell-exceptions.js"></script>
+  <script src="engine.js"></script>
+  <script src="report.js"></script>
+  <script src="conjugator.js"></script>
+</body>
+
+</html>

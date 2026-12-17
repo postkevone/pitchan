@@ -1,0 +1,379 @@
+:root {
+  --bg-body: #222222;
+  --bg-surface: #444444;
+  --bg-input: #333333;
+
+  --text-main: #eeeeee;
+  --text-muted: #bbbbbb;
+
+  --border-main: #555555;
+  --border-input: #666666;
+
+  --primary-color: #2196f3;
+  --modified-color: #ffa94d;
+  --danger-color: #fa5252;
+
+  --tone-heiban: #4dabf7;
+  --tone-atamadaka: #fa5252;
+  --tone-kifuku: #9775fa;
+  --tone-low: #eeeeee;
+
+  --space-xs: 5px;
+  --space-sm: 8px;
+  --space-md: 10px;
+  --space-lg: 16px;
+
+  --radius: 4px;
+  --font-base: 13px;
+
+  --page-min-width: 1726px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  height: 100%;
+}
+
+body {
+  height: 100%;
+  overflow: auto;
+  font-family: sans-serif;
+  font-size: var(--font-base);
+  background: var(--bg-body);
+  color: var(--text-main);
+}
+
+.is-hidden {
+  display: none !important;
+}
+
+.conj-page {
+  min-width: var(--page-min-width);
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+}
+
+.conj-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.segment {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 90px;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+  transition: filter 0.15s ease;
+}
+
+.segment+.segment {
+  border-left: 1px solid var(--border-main);
+}
+
+.segment:hover {
+  filter: brightness(1.15);
+}
+
+.segment:has(.segment-check:checked) {
+  background: var(--bg-surface);
+  color: var(--text-main);
+}
+
+.segment:has(.segment-check:focus-visible) {
+  color: var(--text-main);
+}
+
+.conj-modes {
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.conj-modes .segment {
+  border: 1px solid currentColor;
+}
+
+.conj-modes .segment:first-child {
+  border-radius: var(--radius) 0 0 var(--radius);
+}
+
+.conj-modes .segment:last-child {
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.conj-modes .segment.tone-heiban {
+  color: var(--tone-heiban);
+}
+
+.conj-modes .segment.tone-kifuku {
+  color: var(--tone-kifuku);
+}
+
+.conj-modes .segment:not(:has(.segment-check:checked)) {
+  opacity: 0.5;
+}
+
+.conj-modes .segment:has(.segment-check:focus-visible) {
+  filter: brightness(1.15);
+}
+
+.conj-modes .segment:has(.segment-check:disabled) {
+  opacity: 0.2;
+  cursor: default;
+  filter: none;
+}
+
+.segment-check,
+.toggle-check {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.conj-table-wrap {
+  align-self: flex-start;
+  flex: 0 1 auto;
+  max-width: 100%;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius);
+}
+
+.conj-table {
+  border-collapse: collapse;
+}
+
+.conj-table th,
+.conj-table td {
+  padding: var(--space-xs) var(--space-md);
+  border-bottom: 1px solid var(--border-main);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.conj-table :is(th, td)+:is(th, td) {
+  border-left: 1px solid var(--border-main);
+}
+
+.conj-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--bg-surface);
+  color: var(--text-muted);
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.conj-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.conj-row-head {
+  color: var(--text-muted);
+  font-weight: normal;
+  white-space: nowrap;
+}
+
+.toggle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  cursor: pointer;
+  user-select: none;
+}
+
+.toggle-face {
+  position: relative;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 18px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-input);
+  border-radius: 9px;
+  transition: border-color 0.15s ease;
+}
+
+.toggle-face::after {
+  content: '';
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 12px;
+  height: 12px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.toggle-check:checked+.toggle-face {
+  border-color: var(--primary-color);
+}
+
+.toggle-check:checked+.toggle-face::after {
+  background: var(--primary-color);
+  transform: translateX(16px);
+}
+
+.conj-cell.is-modified .toggle-check+.toggle-face::after {
+  background: var(--modified-color);
+}
+
+.conj-cell.is-pending .toggle-face {
+  outline: 1px dashed var(--modified-color);
+  outline-offset: 2px;
+}
+
+.toggle-check:focus-visible+.toggle-face {
+  border-color: var(--primary-color);
+}
+
+.conj-form {
+  display: flex;
+  flex-direction: column;
+  white-space: nowrap;
+}
+
+.toggle-check:not(:checked)~.conj-form {
+  opacity: 0.4;
+}
+
+.conj-term {
+  color: var(--text-muted);
+  font-size: 11px;
+}
+
+.conj-pitch {
+  font-size: 16px;
+}
+
+.conj-mora.tone-heiban {
+  color: var(--tone-heiban);
+}
+
+.conj-mora.tone-atamadaka {
+  color: var(--tone-atamadaka);
+}
+
+.conj-mora.tone-kifuku {
+  color: var(--tone-kifuku);
+}
+
+.conj-mora.tone-low {
+  color: var(--tone-low);
+}
+
+.conj-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.conj-pending {
+  color: var(--modified-color);
+}
+
+.conj-btn {
+  min-width: 90px;
+  padding: var(--space-xs) var(--space-md);
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: var(--font-base);
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.conj-btn:hover:not(:disabled) {
+  filter: brightness(1.15);
+}
+
+.conj-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.conj-btn-primary {
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+.conj-btn-danger {
+  border-color: var(--danger-color);
+  color: var(--danger-color);
+}
+
+.conj-btn-danger:hover {
+  background: var(--danger-color);
+  color: var(--bg-body);
+}
+
+.conj-dialog {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.6);
+}
+
+.conj-dialog.is-open {
+  display: flex;
+}
+
+.conj-dialog-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  width: 420px;
+  max-height: 80vh;
+  padding: var(--space-lg);
+  background: var(--bg-surface);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius);
+}
+
+.conj-dialog-title {
+  font-size: 15px;
+}
+
+.conj-dialog-text {
+  line-height: 1.4;
+}
+
+.conj-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-sm);
+}

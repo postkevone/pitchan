@@ -1,0 +1,275 @@
+/* ==========================================================================
+   1. Theme Configuration
+   ========================================================================== */
+:root {
+    /* Colors */
+    --bg-body: #222222;
+    /* Dark background */
+    --bg-surface: #444444;
+    /* Lighter background for buttons */
+    --text-main: #eeeeee;
+    --text-muted: #bbbbbb;
+    --text-label: #dddddd;
+    --border-main: #555555;
+
+    /* Interactive Colors */
+    --primary-color: #2196f3;
+
+    /* Spacing & Typography */
+    --space-xs: 5px;
+    --space-sm: 8px;
+    --space-md: 12px;
+    --space-lg: 15px;
+    --radius: 4px;
+    --font-base: 13px;
+
+    /* The column every setting's control sits in, and the height they all
+       share. Stated once here because the whole layout is these two numbers:
+       a control that picks its own size is what makes a settings list look
+       assembled rather than designed. */
+    --control-width: 104px;
+    --control-height: 30px;
+}
+
+/* ==========================================================================
+   2. Global Reset & Body
+   ========================================================================== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    /* Fixed Dimensions:
+       Browser popups shrink-wrap their content. Setting a fixed width 
+       ensures a consistent look and prevents layout shifts when buttons 
+       change text (e.g., "Show" vs "Hide").
+    */
+    width: 250px;
+    padding: var(--space-lg);
+
+    font-family: sans-serif;
+    font-size: var(--font-base);
+    background-color: var(--bg-body);
+    color: var(--text-main);
+
+    /* Add a subtle border for definition against the browser UI */
+    border: 2px solid var(--border-main);
+}
+
+/* ==========================================================================
+   3. Main Layout
+   ========================================================================== */
+
+.popup-grid {
+    display: grid;
+    gap: var(--space-md);
+}
+
+/* ==========================================================================
+   4. Component: Setting Row
+   ========================================================================== */
+
+/* Every setting is this: the name on the left, the control on the right, in a
+   column of one fixed width. The label takes what is left rather than a half
+   share, so a long name wraps instead of pushing its control out of line with
+   the others. */
+.setting {
+    display: grid;
+    grid-template-columns: 1fr var(--control-width);
+    align-items: center;
+    gap: var(--space-sm);
+    min-height: var(--control-height);
+}
+
+.setting-label {
+    font-size: 12px;
+    line-height: 1.35;
+    color: var(--text-label);
+}
+
+/* The unit belongs to the value, not to the name of the setting, so it is said
+   quietly beside it rather than bracketed into the label. */
+.setting-unit {
+    color: var(--text-muted);
+}
+
+/* The control column, shared by the number fields so a row cannot be told from
+   its neighbour by the size of its box. */
+.control-input {
+    width: 100%;
+    height: var(--control-height);
+    padding: 0 var(--space-sm);
+
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border: 1px solid var(--border-main);
+    border-radius: var(--radius);
+
+    font-size: 12px;
+    outline: none;
+}
+
+.control-input:focus {
+    border-color: var(--primary-color);
+}
+
+/* ==========================================================================
+   5. Control: Opacity Stepper
+   ========================================================================== */
+
+/* Minus, the reading, plus — one control the size of the fields above and below
+   it, rather than a pair of buttons with the value announced somewhere else.
+   The value sits between the two buttons that change it, which is the whole
+   reason a stepper reads at a glance. */
+.stepper {
+    display: grid;
+    grid-template-columns: var(--control-height) 1fr var(--control-height);
+    height: var(--control-height);
+
+    background: var(--bg-surface);
+    border: 1px solid var(--border-main);
+    border-radius: var(--radius);
+    overflow: hidden;
+}
+
+.stepper-value {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12px;
+    color: var(--text-main);
+    user-select: none;
+}
+
+/* The frame around the three is the stepper's, so the buttons give up their own
+   border and corners and are separated by a single hairline each. Written with
+   the parent in the selector so it outranks .btn, which is defined further down
+   the sheet and would otherwise put all of that back. */
+.stepper .stepper-btn {
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    font-size: 14px;
+    line-height: 1;
+}
+
+.stepper .stepper-btn:first-child {
+    border-right: 1px solid var(--border-main);
+}
+
+.stepper .stepper-btn:last-child {
+    border-left: 1px solid var(--border-main);
+}
+
+/* ==========================================================================
+   6. Control: Yomitan Scan Keys
+   ========================================================================== */
+
+/* Four chips in the width of one control: two columns, two rows. The only row
+   taller than the rest, because four choices cannot be a single box — but they
+   stay inside the same column, so the alignment down the panel holds. */
+.modifier-keys {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-xs);
+}
+
+/* The chip carries the whole control, so the native checkbox is hidden
+   rather than removed: it stays focusable and keeps the label association. */
+.modifier-keys input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Same surface treatment as .btn and .control-input, at half the row's height
+   so a pair of them stacks into it. */
+.modifier-keys label {
+    position: relative;
+    /* Contains the hidden checkbox */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: calc((var(--control-height) * 2 - var(--space-xs)) / 2);
+    padding: 0 var(--space-xs);
+
+    border: 1px solid var(--border-main);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border-radius: var(--radius);
+
+    font-size: 12px;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition: filter 0.15s ease;
+}
+
+.modifier-keys label:hover {
+    filter: brightness(1.15);
+}
+
+.modifier-keys label:active {
+    filter: brightness(0.95);
+}
+
+/* Selected chip picks up the accent already used for input focus */
+.modifier-keys label:has(input:checked) {
+    border-color: var(--primary-color);
+}
+
+/* Focus ring, since the native checkbox outline is not visible */
+.modifier-keys label:has(input:focus-visible) {
+    border-color: var(--primary-color);
+}
+
+/* ==========================================================================
+   7. Section: Actions (Footer)
+   ========================================================================== */
+
+/* What is not a setting at all: the button that leaves the popup for a page of
+   its own. Full width at the foot, under a rule that says the list above has
+   ended. The video toggle stays in the list — it sets something, and setting it
+   is all it does. */
+.actions {
+    display: grid;
+    gap: var(--space-sm);
+    padding-top: var(--space-md);
+    border-top: 1px solid var(--border-main);
+}
+
+/* ==========================================================================
+   8. Component: Buttons
+   ========================================================================== */
+
+.btn {
+    width: 100%;
+    height: var(--control-height);
+    padding: 0 var(--space-md);
+
+    border: 1px solid var(--border-main);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    border-radius: var(--radius);
+
+    font-size: 12px;
+    cursor: pointer;
+    transition: filter 0.15s ease;
+}
+
+/* Hover Effects */
+.btn:hover {
+    filter: brightness(1.15);
+    /* Slightly lighter on hover */
+}
+
+.btn:active {
+    filter: brightness(0.95);
+    /* Slightly darker on click */
+}

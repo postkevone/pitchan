@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <!-- manager.js is UTF-8 and carries Japanese glyphs (the 起 button). Without
+       this the page falls back to windows-1252 and the script inherits it,
+       rendering them as mojibake. -->
+  <meta charset="utf-8">
+  <title>Database Manager</title>
+  <link rel="stylesheet" href="manager.css">
+  <link rel="stylesheet" href="../conjugator/panel.css">
+</head>
+
+<body>
+
+  <main class="layout-grid">
+
+    <div class="color-item">
+      <div class="color-item-head">
+        <span class="text-muted">Heiban</span>
+        <button class="color-reset-btn" data-color-key="0">↺</button>
+      </div>
+      <input type="color" id="col-0">
+    </div>
+    <div class="color-item">
+      <div class="color-item-head">
+        <span class="text-muted">Atamadaka</span>
+        <button class="color-reset-btn" data-color-key="1">↺</button>
+      </div>
+      <input type="color" id="col-1">
+    </div>
+    <div class="color-item">
+      <div class="color-item-head">
+        <span class="text-muted">Nakadaka</span>
+        <button class="color-reset-btn" data-color-key="2">↺</button>
+      </div>
+      <input type="color" id="col-2">
+    </div>
+    <div class="color-item">
+      <div class="color-item-head">
+        <span class="text-muted">Odaka</span>
+        <button class="color-reset-btn" data-color-key="3">↺</button>
+      </div>
+      <input type="color" id="col-3">
+    </div>
+    <div class="color-item">
+      <div class="color-item-head">
+        <span class="text-muted">Kifuku</span>
+        <button class="color-reset-btn" data-color-key="kifuku">↺</button>
+      </div>
+      <input type="color" id="col-kifuku">
+    </div>
+    <div class="color-item">
+      <div class="color-item-head">
+        <span class="text-muted">No Downstep</span>
+        <button class="color-reset-btn" data-color-key="null">↺</button>
+      </div>
+      <input type="color" id="col-null">
+    </div>
+    <div class="color-item">
+      <div class="color-item-head">
+        <span class="text-muted">Unknown</span>
+        <button class="color-reset-btn" data-color-key="nopitch">↺</button>
+      </div>
+      <input type="color" id="col-nopitch">
+    </div>
+
+    <div id="symbols-settings" class="btn span-full">
+      <span>Manage Symbols</span>
+    </div>
+
+    <!-- The braces drawn around a Set in the subtitles. Opened by the same
+         button as the symbol list below it and sits above it, because both are
+         about the marks the overlay draws rather than about any one word. -->
+    <div id="bracket-list-container" class="span-full hidden-section">
+      <div id="bracket-rows-wrapper"></div>
+    </div>
+
+    <div id="symbol-list-container" class="span-full hidden-section">
+
+      <div id="symbol-rows-wrapper"></div>
+
+      <div class="symbol-add-row">
+        <select id="symbol-match-mode" class="form-control">
+          <option value="and">Filter Mode (AND)</option>
+          <option value="or">Filter Mode (OR)</option>
+        </select>
+        <button id="btn-add-symbol" class="btn">Add Symbol</button>
+      </div>
+    </div>
+
+    <div id="url-settings" class="btn span-full">
+      <span>URL Settings</span>
+    </div>
+
+    <div id="url-list-container" class="span-full hidden-section">
+      <div id="url-rows-wrapper"></div>
+
+      <div class="url-add-row">
+        <input type="text" id="new-url-pattern" class="form-control"
+          placeholder="Enter regex pattern (e.g. www\.example\.com)">
+        <button id="btn-add-url" class="btn">Add</button>
+      </div>
+    </div>
+
+    <!-- Five columns rather than three: Export and Import are the whole of this
+         row now, and the row has to stay exactly seven wide or the next one
+         flows up into the gap. -->
+    <div class="search-bar span-5">
+      <input type="text" id="filter" class="form-control" placeholder="Search [regexp enabled]">
+      <label class="search-conj-toggle">
+        <input type="checkbox" id="filter-conj" class="list-filter-check">Conjugations only</label>
+    </div>
+
+    <button id="btn-export" class="btn">Export DB</button>
+    <button id="btn-import" class="btn">Import
+      DB</button>
+
+    <input type="file" id="file-input" class="hidden-control" accept=".zip">
+
+    <div class="list-header span-full dark-style">
+      <select id="filter-accent" class="form-control">
+        <option value="all">All</option>
+        <option value="0">Heiban</option>
+        <option value="1">Atamadaka</option>
+        <option value="2">Nakadaka</option>
+        <option value="Inflective-heiban">Inflective (Heiban)</option>
+        <option value="Inflective-kifuku">Inflective (Kifuku)</option>
+        <option value="3">Odaka</option>
+        <option value="null">No Downstep</option>
+        <option value="Unknown">Unknown</option>
+        <option value="Set">Set</option>
+      </select>
+
+      <select id="sort-order" class="form-control">
+        <option value="created-desc" selected>Date created (newest to oldest)</option>
+        <option value="created-asc">Date created (oldest to newest)</option>
+        <option value="modified-desc">Date modified (newest to oldest)</option>
+        <option value="modified-asc">Date modified (oldest to newest)</option>
+        <option value="seen-desc">Date last seen (newest to oldest)</option>
+        <option value="seen-asc">Date last seen (oldest to newest)</option>
+        <option value="alpha-asc">Alphabetical order</option>
+        <option value="alpha-desc">Alphabetical order (reverse)</option>
+        <option value="len-asc">Word length (shortest to longest)</option>
+        <option value="len-desc">Word length (longest to shortest)</option>
+        <option value="count-desc">Occurrences (most to least)</option>
+        <option value="count-asc">Occurrences (least to most)</option>
+      </select>
+
+      <div class="filter-menu">
+        <button type="button" id="btn-sort-toggles" class="filter-menu-btn" aria-haspopup="true"
+          aria-expanded="false">Toggles</button>
+        <div id="sort-toggles" class="filter-menu-panel">
+
+          <div class="filter-group">
+            <div class="filter-group-title">Has note</div>
+            <div class="filter-type-row filter-single-row">
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="note-has">Yes</label>
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="note-none">No</label>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Has symbol</div>
+            <div class="filter-type-row filter-single-row">
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="symbol-has">Yes</label>
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="symbol-none">No</label>
+            </div>
+          </div>
+
+          <div class="filter-group" data-when="all Inflective-heiban Inflective-kifuku Set">
+            <div class="filter-group-title">Has conjugations</div>
+            <div id="conj-type-row" class="filter-type-row"></div>
+          </div>
+
+          <div class="filter-group" data-when="all Inflective-heiban Inflective-kifuku">
+            <div class="filter-group-title">Conjugations toggled OFF</div>
+            <div class="filter-type-row filter-single-row">
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="conj-off">Can be turned ON</label>
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="conj-off-blocked">Blocked by manual entry</label>
+            </div>
+          </div>
+
+          <div class="filter-group" data-when="all Inflective-heiban Inflective-kifuku">
+            <div class="filter-group-title">Conjugations set as nouns</div>
+            <div class="filter-type-row filter-single-row">
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="conj-noun-atamadaka"><span class="opt-1">Atamadaka</span></label>
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="conj-noun-heiban"><span class="opt-0">Heiban</span></label>
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="conj-noun-odaka"><span class="opt-3">Odaka</span></label>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Sentence updates</div>
+            <div class="filter-type-row filter-single-row">
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="auto">On</label>
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="manual">Off</label>
+            </div>
+          </div>
+
+          <div class="filter-group">
+            <div class="filter-group-title">Number of sentences</div>
+            <div id="sentence-count-row" class="filter-count-row"></div>
+          </div>
+
+          <div class="filter-group" data-when="all Set">
+            <div id="accent-matrix" class="filter-matrix">
+              <div class="filter-group-title">Set rules</div>
+              <span class="filter-matrix-head">No override</span>
+              <span class="filter-matrix-head">Override</span>
+            </div>
+          </div>
+
+          <div class="filter-group" data-when="all Set">
+            <div class="filter-group-title">Has redundant override</div>
+            <div class="filter-type-row filter-single-row">
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="set-redundant">Yes</label>
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="set-redundant-none">No</label>
+            </div>
+          </div>
+
+          <div class="filter-group" data-when="all Set">
+            <div class="filter-group-title">Has subset</div>
+            <div class="filter-type-row filter-single-row">
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="set-subset">Yes</label>
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="set-subset-none">No</label>
+            </div>
+          </div>
+
+          <div class="filter-group" data-when="all Set">
+            <div class="filter-group-title">Might contain a subset</div>
+            <div class="filter-type-row filter-single-row">
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="set-nestable">Yes</label>
+              <label class="count-btn type-btn">
+                <input type="checkbox" class="list-filter-check" data-filter="set-nestable-none">No</label>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="col-word">
+        <span id="row-count" class="badge">0</span><span>&nbsp;results</span>
+      </div>
+    </div>
+
+    <nav id="list-pager-top" class="list-pager span-full is-hidden"></nav>
+
+    <div id="list-container" class="span-full"></div>
+
+    <nav id="list-pager-bottom" class="list-pager span-full is-hidden"></nav>
+
+  </main>
+
+  <div id="selection-toast">
+    <button id="btn-selection-cancel" class="btn">&times;</button>
+    <span id="selection-count"></span>
+    <button id="btn-selection-delete" class="btn danger">Delete</button>
+  </div>
+
+  <div id="ab-sentence-viewer">
+    <div class="ab-note-panel">
+      <div class="ab-sentence-head">
+        <div class="ab-note-title">Sentences for <span class="ab-note-word"></span></div>
+        <div class="ab-sentence-auto">
+          <label class="ab-sentence-auto-text" for="sentence-auto-toggle">
+            Update automatically
+          </label>
+          <input type="checkbox" id="sentence-auto-toggle" class="ab-sentence-switch" checked>
+        </div>
+      </div>
+
+      <div class="ab-sentence-list"></div>
+    </div>
+  </div>
+
+  <!-- These share one global scope, so the order is the dependency order, not a
+       preference. state.js first, because it holds the element references the
+       later files attach their listeners to as they load; main.js last, because
+       it is the startup that calls into all of them. Everything between is
+       function declarations and is order-independent in practice — but keep the
+       order anyway, so that adding a file never has to be reasoned about twice.
+       Split out of a single 3400-line manager.js; see manager.MD. -->
+  <script src="../database/shards.js"></script>
+  <script src="../database/word-store.js"></script>
+  <script src="../database/conjugation-store.js"></script>
+  <script src="../database/sentence-store.js"></script>
+  <script src="../content/constants.js"></script>
+  <script src="state.js"></script>
+  <script src="helpers.js"></script>
+  <script src="../conjugator/registry.js"></script>
+  <script src="../conjugator/godan-endings.js"></script>
+  <script src="../conjugator/rules/godan-heiban-a.js"></script>
+  <script src="../conjugator/rules/godan-heiban-b.js"></script>
+  <script src="../conjugator/rules/godan-kifuku-a.js"></script>
+  <script src="../conjugator/rules/godan-kifuku-b.js"></script>
+  <script src="../conjugator/rules/godan-kifuku-s.js"></script>
+  <script src="../conjugator/rules/ichidan-heiban.js"></script>
+  <script src="../conjugator/rules/ichidan-kifuku-a.js"></script>
+  <script src="../conjugator/rules/ichidan-kifuku-b.js"></script>
+  <script src="../conjugator/rules/ichidan-kifuku-s.js"></script>
+  <script src="../conjugator/rules/aru.js"></script>
+  <script src="../conjugator/rules/kuru.js"></script>
+  <script src="../conjugator/rules/suru-heiban.js"></script>
+  <script src="../conjugator/rules/suru-kifuku.js"></script>
+  <script src="../conjugator/rules/adjective-heiban-3.js"></script>
+  <script src="../conjugator/rules/adjective-heiban-4.js"></script>
+  <script src="../conjugator/rules/adjective-kifuku-2.js"></script>
+  <script src="../conjugator/rules/adjective-kifuku-3.js"></script>
+  <script src="../conjugator/rules/adjective-kifuku-4.js"></script>
+  <script src="../conjugator/rules/adjective-kifuku-shii.js"></script>
+  <script src="../conjugator/rules/adjective-kifuku-s.js"></script>
+  <script src="../conjugator/rules/adjective-sugiru.js"></script>
+  <script src="../conjugator/rules/chau-heiban.js"></script>
+  <script src="../conjugator/rules/chau-kifuku.js"></script>
+  <script src="../conjugator/rules/toku-heiban.js"></script>
+  <script src="../conjugator/rules/toku-kifuku.js"></script>
+  <script src="../conjugator/cell-exceptions.js"></script>
+  <script src="../conjugator/engine.js"></script>
+  <script src="../conjugator/report.js"></script>
+  <script src="../content/inflective-editor.js"></script>
+  <script src="storage.js"></script>
+  <script src="colors.js"></script>
+  <script src="sets.js"></script>
+  <script src="symbols.js"></script>
+  <script src="word-list.js"></script>
+  <script src="word-editing.js"></script>
+  <script src="row-selection.js"></script>
+  <script src="preview-window.js"></script>
+  <script src="sentences.js"></script>
+  <script src="toolbar.js"></script>
+  <script src="export-format.js"></script>
+  <script src="import-export.js"></script>
+  <script src="url-settings.js"></script>
+  <script src="bracket-settings.js"></script>
+  <script src="symbol-settings.js"></script>
+  <script src="main.js"></script>
+</body>
+
+</html>

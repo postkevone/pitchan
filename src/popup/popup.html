@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <link rel="stylesheet" href="popup.css">
+</head>
+
+<body>
+
+  <!-- Every setting is the same row: what it is on the left, the control for it
+       on the right, all four controls the same width so they line up in one
+       column. Below them the one setting that is its own control, and at the
+       foot, past a rule, the button that leaves the popup entirely. -->
+  <main class="popup-grid">
+
+    <section class="setting">
+      <span class="setting-label">Overlay size</span>
+      <span class="stepper">
+        <button id="btn-size-down" class="btn stepper-btn">-</button>
+        <span id="size-val" class="stepper-value">30%</span>
+        <button id="btn-size-up" class="btn stepper-btn">+</button>
+      </span>
+    </section>
+
+    <section class="setting">
+      <span class="setting-label">Background opacity</span>
+      <span class="stepper">
+        <button id="btn-op-down" class="btn stepper-btn">-</button>
+        <span id="op-val" class="stepper-value">80%</span>
+        <button id="btn-op-up" class="btn stepper-btn">+</button>
+      </span>
+    </section>
+
+    <section class="setting">
+      <span class="setting-label">Y offset <span class="setting-unit">(px)</span></span>
+      <input type="number" id="inp-offset" class="control-input" value="10">
+    </section>
+
+    <section class="setting">
+      <span class="setting-label">Yomitan scan key</span>
+      <span class="modifier-keys" id="scan-modifiers">
+        <label><input type="checkbox" class="scan-mod" value="Alt">Alt</label>
+        <label><input type="checkbox" class="scan-mod" value="Control">Ctrl</label>
+        <label><input type="checkbox" class="scan-mod" value="Shift">Shift</label>
+        <label><input type="checkbox" class="scan-mod" value="Meta">Super</label>
+      </span>
+    </section>
+
+    <!-- A setting like the four above it, only one that needs no label: the
+         button says which way it is set. So it stays in the list, full width,
+         above the rule. -->
+    <section>
+      <button id="btn-video-toggle" class="btn">Hide Native Video Controls</button>
+    </section>
+
+    <section class="actions">
+      <button id="btn-preview" class="btn">Live Preview</button>
+      <button id="btn-conjugator" class="btn">Conjugator</button>
+      <button id="btn-manage" class="btn">Database Manager</button>
+    </section>
+
+  </main>
+
+  <!-- These share one global scope, so the order is the dependency order, not a
+       preference: main.js reads what the four before it declare, so it goes
+       last. Split out of a single popup.js; see popup.MD. -->
+  <script src="overlay-size.js"></script>
+  <script src="opacity.js"></script>
+  <script src="video-controls.js"></script>
+  <script src="settings.js"></script>
+  <script src="scan-key.js"></script>
+  <script src="main.js"></script>
+</body>
+
+</html>

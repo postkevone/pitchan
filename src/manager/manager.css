@@ -1,0 +1,1727 @@
+/* ==========================================================================
+   1. Theme Configuration
+   ========================================================================== */
+:root {
+  /* --- Colors --- */
+  --bg-body: #222222;
+  --bg-surface: #444444;
+  --bg-input: #333333;
+
+  --text-main: #eeeeee;
+  --text-muted: #bbbbbb;
+
+  --border-main: #555555;
+  --border-input: #666666;
+
+  --primary-color: #2196f3;
+
+  --danger-bg: #333333;
+  --danger-border: #fa5252;
+  --danger-text: #fa5252;
+  --danger-hover: #fa5252;
+
+  /* --- Spacing & Typography --- */
+  --space-xs: 5px;
+  --space-sm: 8px;
+  --space-md: 10px;
+  --space-lg: 15px;
+
+  --radius: 4px;
+  --font-base: 13px;
+  --font-word: 16px;
+
+  /* Dimensions */
+  --btn-width: 110px;
+  --btn-height: 34px;
+  --page-min-width: 850px;
+  --sentence-font-size: 16px;
+  --row-height: 32px;
+  --date-line-height: 14px;
+  --chip-width: calc((var(--btn-width) * 2 - var(--space-md) * 2) / 4);
+
+  /* --- Shared with the subtitle overlay ---
+     The symbol preview draws the button the video popup draws, so it has to be
+     painted in the overlay's values rather than this page's. Copied from
+     styles.css because that sheet is not loaded here — a rule using its tokens
+     would otherwise resolve to nothing at all. Only the two the preview needs
+     are carried over; see .symbol-preview-btn. */
+  --ab-bg-btn: #333333;
+  --ab-border-cancel: #555555;
+}
+
+/* ==========================================================================
+   2. Global Reset & Body
+   ========================================================================== */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: sans-serif;
+  font-size: var(--font-base);
+  background: var(--bg-body);
+  color: var(--text-main);
+
+  /* Matches: (7 cols * 110px) + (6 gaps * 10px) + 20px padding = 850px */
+  width: var(--page-min-width);
+  margin: 0 auto;
+  padding: var(--space-md);
+}
+
+/* ==========================================================================
+   3. Main Grid Layout
+   ========================================================================== */
+
+/* Single unified grid container for all sections */
+.layout-grid {
+  display: grid;
+  /* 7 columns of 110px */
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-md);
+  align-items: end;
+  /* Aligns inputs with buttons nicely */
+}
+
+/* --- Column Spans --- */
+/* One column is the default, so only the wider spans need a class. */
+
+.span-5 {
+  grid-column: span 5;
+}
+
+.span-full {
+  grid-column: 1 / -1;
+}
+
+/* Spans all 7 columns */
+
+/* --- Color Items --- */
+.color-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+input[type="color"] {
+  width: 100%;
+  height: 32px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+
+.color-item-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+.color-reset-btn {
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  font-size: 11px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.color-reset-btn:hover {
+  filter: brightness(1.3);
+}
+
+#url-settings,
+#symbols-settings {
+  text-align: center;
+  background-color: var(--bg-input);
+}
+
+/* ==========================================================================
+   4. Form Elements
+   ========================================================================== */
+
+.dark-style {
+  background: var(--bg-input);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius);
+  min-height: var(--btn-height);
+}
+
+.form-control {
+  width: 100%;
+  padding: var(--space-sm);
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  font-size: var(--font-base);
+  height: var(--btn-height);
+  /* Fixed height for alignment */
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+/* Dimmed rather than hidden, so a locked filter still reads as a control that
+   does not apply right now instead of one that has gone missing. */
+.form-control:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.search-bar {
+  position: relative;
+}
+
+.search-bar .form-control {
+  padding-right: 150px;
+}
+
+.search-conj-toggle {
+  position: absolute;
+  top: 50%;
+  right: var(--space-sm);
+  transform: translateY(-50%);
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  align-items: center;
+  column-gap: var(--space-sm);
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.search-conj-toggle:hover,
+.search-conj-toggle:has(:checked) {
+  color: var(--text-main);
+}
+
+/* ==========================================================================
+   5. Buttons
+   ========================================================================== */
+
+.btn {
+  display: inline-block;
+  padding: var(--space-sm) 16px;
+  height: var(--btn-height);
+  line-height: 1.2;
+
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius);
+
+  font-size: 12px;
+  cursor: pointer;
+  transition: filter 0.15s;
+
+  width: 100%;
+  /* Fill the grid cell */
+}
+
+.btn:hover {
+  filter: brightness(1.15);
+}
+
+/* Danger Variant (Delete Button) */
+.btn.danger {
+  padding: 6px var(--space-sm);
+  height: 32px;
+
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+
+.btn.danger:hover {
+  background: var(--danger-hover);
+  color: var(--bg-body);
+}
+
+/* ==========================================================================
+   6. Data List (Word List)
+   ========================================================================== */
+
+.list-header {
+  height: var(--btn-height);
+  display: grid;
+  /* Accent filter, sort order, filter menu, result count. The two affix filters
+     that used to sit between them are gone: symbols are filtered from their own
+     checkboxes in Symbols Settings, since there is one per symbol and the list
+     is as long as the user makes it. Their width goes to the sort select, which
+     has the longest labels on the row.
+     The filter menu takes one button's width whatever its panel holds, which is
+     the point of it being a menu.
+     Sums with the gaps and padding to the 830px the body leaves for content. */
+  grid-template-columns:
+    219px calc(var(--btn-width)*2 + var(--space-md)) var(--btn-width) var(--btn-width);
+  gap: var(--space-md);
+  padding: 0 var(--space-md);
+  align-items: center;
+}
+
+/* Anchors the panel below, so it needs no measuring: unlike the symbol add menu
+   it opens from a fixed place in the header, where there is always room under
+   it and nothing clipping it.
+   Given the row's full height rather than the button's, so that the panel's
+   top: 100% lands on the bottom edge of the header instead of partway up it. */
+.filter-menu {
+  position: relative;
+  height: 100%;
+  display: flex;
+  align-items: center;
+}
+
+/* Sits between two borderless selects, so it is painted as one. */
+.filter-menu-btn {
+  padding: 6px;
+  width: 100%;
+  height: calc(var(--btn-height) - 2px);
+  text-align: center;
+  background: none;
+  border: 1px solid var(--border-input);
+  border-top: none;
+  border-bottom: none;
+  font-family: inherit;
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+/* Something has to say the list is narrowed while the panel is shut. */
+.filter-menu-btn.is-active {
+  color: var(--text-main);
+}
+
+.filter-menu-btn:hover {
+  color: var(--text-main);
+}
+
+.filter-menu-panel {
+  display: none;
+  position: absolute;
+  top: 100%;
+  /* Hung from the button's left edge, which is where a menu is expected to open
+     from. The panel is wider than the button, and what it grows into is the
+     empty width the header's fixed columns leave to the right of the row. */
+  left: 0;
+  z-index: 10;
+
+  /* Stated rather than left to shrink-to-fit: an absolutely positioned box is
+     otherwise sized against its containing block, which here is a button one
+     column wide. max-content asks for the intrinsic size instead, so the panel
+     is as wide as its longest label however the labels are later reworded.
+     Nothing inside may be a flex row for this to measure correctly; see
+     .list-filter. */
+  width: max-content;
+
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  white-space: nowrap;
+
+  /* The panel holds enough now to outgrow a short window. It is anchored to the
+     header rather than to the pointer, so it cannot be moved out of the way —
+     scrolling inside it is the only thing that keeps the last group reachable.
+     max-content above measures the content, not this box, so capping the height
+     costs no width. */
+  max-height: 70vh;
+  overflow-y: auto;
+
+  background: var(--bg-input);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.filter-menu-panel.is-open {
+  display: flex;
+}
+
+/* The toggles read as one undifferentiated column once there are twenty of
+   them, so they are grouped by what they ask about. The heading is what lets a
+   label drop the words the group already says — the accent rows below say
+   "Heiban", not "Has Heiban (Set)". */
+.filter-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.filter-group-title {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  opacity: 0.7;
+}
+
+/* Two toggles side by side. Grid rather than
+   flex, with max-content columns: neither column can be squeezed below its
+   text, which is the trap .list-filter's comment above describes. */
+.filter-pair {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  column-gap: var(--space-md);
+}
+
+/* The sentence-count filters. Six values that are mutually exclusive — a word
+   holds one number of sentences — so they are drawn as a row of small buttons
+   rather than a column of ticks: the row reads as one scale, and picking two of
+   them reads as "either", which is how they filter. */
+.filter-count-row,
+.filter-type-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: max-content;
+  align-self: flex-start;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.count-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 24px;
+  font-size: 12px;
+  color: var(--text-muted);
+  background: var(--bg-surface);
+  cursor: pointer;
+  user-select: none;
+}
+
+.count-btn+.count-btn {
+  border-left: 1px solid var(--border-input);
+}
+
+.count-btn.type-btn {
+  width: auto;
+  padding: 0 var(--space-sm);
+}
+
+.count-btn:has(:disabled) {
+  opacity: 0.4;
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.count-btn:hover {
+  color: var(--text-main);
+}
+
+/* Picked up from the checkbox inside, which is the real control — the button is
+   its label. Same accent color a ticked box takes, for the same reason: it is
+   narrowing the list below. */
+.count-btn:has(:checked) {
+  background: var(--primary-color);
+  color: #ffffff;
+}
+
+.count-btn:has(:checked) [class^="opt-"] {
+  color: inherit;
+}
+
+/* The box is hidden rather than removed, so the button can still be reached and
+   toggled from the keyboard; display: none would take it out of the tab order
+   entirely. The focus ring is moved onto the button, which is what is seen. */
+.count-btn .list-filter-check {
+  position: absolute;
+  width: 0;
+  height: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.count-btn:has(:focus-visible) {
+  outline: 2px solid var(--primary-color);
+  outline-offset: -2px;
+}
+
+/* One row per accent, two ticks each. **One grid holds the headings and every
+   row**, rather than a grid per row: only shared column tracks can keep the
+   ticks in a straight line under the heading they answer to, whatever either
+   one is later reworded to. The columns are max-content, so a heading as wide
+   as "No override" widens its column and takes its ticks with it; per-row grids
+   would each measure their own 15px box and drift apart. */
+.filter-matrix {
+  display: grid;
+  grid-template-columns: repeat(3, max-content);
+  align-items: center;
+  column-gap: var(--space-md);
+  row-gap: var(--space-sm);
+}
+
+.filter-matrix-head {
+  font-size: 11px;
+  color: var(--text-muted);
+  opacity: 0.7;
+  text-align: center;
+}
+
+/* Nothing here sets the label's color: it comes from the .opt-* class the label
+   carries, the same rules the accent selects are tinted by, so a row is
+   recognised before it is read and follows the palette when it changes. */
+.filter-matrix-label {
+  font-size: 13px;
+}
+
+.filter-matrix-mode {
+  color: var(--text-muted);
+}
+
+.matrix-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* Two columns, the tick and its text, centred against each other. The tick is a
+   15px box and the text a 13px line, and they were laid out inline with
+   vertical-align: middle — which lines the box up with the middle of the
+   *x-height*, not the middle of the line, so the text sat visibly high.
+   align-items: center on a grid row measures the boxes themselves and centres
+   them properly, whatever either is later sized to.
+   Grid and not flex, with max-content columns, for the reason .filter-pair
+   gives: a flex row inside the flex panel reports a shrunken width back, the
+   panel believes it, and text that may not wrap hangs out of the right edge. */
+.list-filter {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  align-items: center;
+  column-gap: var(--space-sm);
+  font-size: 13px;
+  color: var(--text-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.list-filter:hover {
+  color: var(--text-main);
+}
+
+/* Sized here rather than by the flex-basis it shares with the symbol tick,
+   which says nothing outside a flex row. The gap to its text belongs to the
+   label around it, so a tick standing alone in a matrix cell needs nothing
+   undone. */
+.list-filter-check {
+  width: 15px;
+}
+
+.list-header select {
+  font-size: 13px;
+  color: var(--text-muted);
+  border: none;
+  padding: 0;
+  height: calc(var(--btn-height) - 2px);
+}
+
+.list-header .col-word {
+  font-size: 13px;
+  width: 100%;
+  height: 32px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Individual Row */
+.list-row {
+  display: grid;
+  grid-template-columns:
+    calc(var(--btn-width) * 2 - 1px) calc(var(--btn-width) * 2 + var(--space-md)) calc(var(--btn-width) * 2 + var(--space-md)) calc(var(--btn-width) - var(--space-md));
+  gap: var(--space-md);
+  align-items: stretch;
+  padding: var(--space-md);
+  border: 1px solid var(--border-main);
+  border-top: 0;
+}
+
+.list-row:not(.set-subrow):first-child {
+  border-top: 1px solid var(--border-main);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.list-row:last-child {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.list-row:hover:not(:has(.set-subrows)) {
+  backdrop-filter: brightness(1.5);
+}
+
+.list-row.is-selected {
+  background-image: linear-gradient(rgba(33, 150, 243, 0.18), rgba(33, 150, 243, 0.18));
+  box-shadow: inset 0 0 0 2px var(--primary-color);
+}
+
+#list-container.is-selecting .delete-btn {
+  visibility: hidden;
+}
+
+#selection-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 32px;
+  z-index: 100;
+  transform: translateX(-50%);
+  display: none;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--space-lg);
+  min-width: calc(var(--btn-width) * 3);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+  font-size: var(--font-base);
+  white-space: nowrap;
+}
+
+#selection-toast.is-visible {
+  display: grid;
+}
+
+#selection-count {
+  text-align: center;
+}
+
+#btn-selection-cancel {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  font-size: 16px;
+}
+
+#btn-selection-delete {
+  width: var(--btn-width);
+}
+
+.set-subrow {
+  border: none;
+  padding: 0;
+  gap: var(--space-md);
+  width: 100%;
+  display: grid;
+  grid-template-columns:
+    calc(var(--btn-width) * 2 - var(--space-md) - 2px) calc(var(--btn-width) * 2 + var(--space-md)) 1fr calc(var(--btn-width) - (var(--space-md) * 3) - 2px);
+  padding: var(--space-md);
+  border: 1px solid var(--border-main);
+  border-top: none;
+}
+
+.set-subrow-drop {
+  display: flex;
+  align-items: center;
+}
+
+.set-subrow-drop-own {
+  width: var(--btn-width);
+  justify-content: flex-end;
+}
+
+.set-subrow-drop .drop-chip {
+  width: var(--chip-width);
+  height: var(--row-height);
+}
+
+.set-subrow-flags {
+  min-height: var(--btn-height);
+  display: flex;
+  align-items: center;
+  justify-content: right;
+  gap: var(--space-md);
+}
+
+.set-piece-tag {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.set-subrow.is-overridden {
+  background-color: transparent;
+  background-image: linear-gradient(to right, var(--tint-own, transparent) 50%, var(--tint-over, transparent) 50%);
+}
+
+.set-subrow.override-redundant {
+  position: relative;
+}
+
+.set-subrow.override-redundant::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 0 50%;
+  border-left: 1px solid var(--danger-border);
+  pointer-events: none;
+}
+
+.set-subrow:first-child {
+  border-top: 1px solid var(--border-main);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+/* --- Row Columns --- */
+
+.col-word {
+  display: flex;
+  align-items: center;
+  min-height: var(--row-height);
+  font-size: var(--font-word);
+}
+
+.col-action {
+  display: flex;
+  align-items: center;
+}
+
+.subset-run-mark {
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-main);
+  user-select: none;
+}
+
+/* The word opens the Live Preview. It is said the same way the count beside it
+   says it opens the sentences: the row's own color is kept — the word is still
+   first of all the entry's name, and the accent color it is drawn in is
+   information — and the affordance is the cursor plus an underline that
+   appears under the pointer. */
+.word-preview-link {
+  color: inherit;
+  text-decoration: underline dotted transparent;
+  text-underline-offset: 2px;
+  transition: text-decoration-color 0.15s;
+}
+
+.word-preview-link:hover,
+.word-preview-link:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.col-count,
+.col-date {
+  font-size: 12px;
+  color: var(--text-muted);
+  text-align: right;
+}
+
+.col-date {
+  min-height: var(--row-height);
+  line-height: var(--date-line-height);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.col-date-modified {
+  opacity: 0.6;
+}
+
+.select-input {
+  padding: 6px;
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  width: 100%;
+  height: 32px;
+}
+
+.symbol-list {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-auto-rows: var(--row-height);
+  gap: var(--space-md);
+  align-content: center;
+}
+
+.symbol-chip-group {
+  display: flex;
+  min-width: 0;
+}
+
+.symbol-chip {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  background: var(--bg-input);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  font-size: var(--font-base);
+  overflow: hidden;
+}
+
+.symbol-chip-role {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  border-right: 1px solid var(--border-input);
+}
+
+.symbol-chip-label {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-xs);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.symbol-chip:has(+ .symbol-chip-mora) {
+  border-radius: var(--radius) 0 0 var(--radius);
+  border-right: none;
+}
+
+.symbol-chip-mora {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-input);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: var(--font-base);
+}
+
+.drop-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  font-size: var(--font-base);
+}
+
+.note-chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  background: var(--bg-input);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  font-size: 12px;
+  cursor: help;
+}
+
+.conj-toggle-btn {
+  flex: 0 0 auto;
+  min-width: 40px;
+  height: 24px;
+  margin-right: var(--space-md);
+  padding: 0 var(--space-xs);
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  font-size: 12px;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.conj-toggle-btn:hover {
+  filter: brightness(1.3);
+}
+
+.conj-toggle-btn.is-open {
+  color: var(--text-main);
+}
+
+.list-row.conj-child {
+  box-shadow: inset 1px 0 0 var(--conj-child-edge, var(--text-muted));
+}
+
+.list-row.conj-grandchild {
+  box-shadow: inset 2px 0 0 var(--conj-child-edge, var(--text-muted));
+}
+
+.list-row.is-off>.col-word,
+.list-row.is-off>.col-date,
+.list-row.is-off>.symbol-list,
+.list-row.is-off>.set-subrows {
+  opacity: 0.4;
+}
+
+.conj-switch:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.col-action:has(.conj-switch) {
+  justify-content: flex-end;
+  gap: var(--space-md);
+}
+
+/* ==========================================================================
+   7. URL Settings List
+   ========================================================================== */
+
+.hidden-section {
+  display: none;
+}
+
+.url-row {
+  display: grid;
+  grid-template-columns:
+    calc(var(--btn-width)*5 + var(--space-md)*3) calc(var(--btn-width)*2);
+  align-items: center;
+  padding: var(--space-md);
+  border: 1px solid var(--border-main);
+  border-top: 0;
+  gap: var(--space-md);
+  background-color: var(--bg-input);
+}
+
+.url-row:first-child {
+  border-top: 1px solid var(--border-main);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.url-row:last-child {
+  border-bottom: 1px solid var(--border-main);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.url-row:hover {
+  background-color: var(--bg-surface);
+}
+
+.url-pattern {
+  font-family: monospace;
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+.url-disabled {
+  background-color: transparent;
+}
+
+.url-disabled:hover {
+  background-color: var(--bg-input);
+}
+
+.url-disabled .url-pattern {
+  color: var(--text-muted);
+}
+
+.url-add-row {
+  display: grid;
+  grid-template-columns:
+    calc(var(--btn-width)*6 + var(--space-md)*5) calc(var(--btn-width));
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+}
+
+.url-inputs {
+  display: grid;
+  grid-template-columns:
+    var(--btn-width) calc(var(--btn-width) - var(--space-md));
+  gap: var(--space-md);
+}
+
+/* ==========================================================================
+   8. Utilities
+   ========================================================================== */
+
+.text-muted {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.list-pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.list-pager.is-hidden {
+  display: none;
+}
+
+.list-pager.is-full {
+  flex-wrap: nowrap;
+}
+
+.list-pager.is-full>* {
+  flex: 1 1 0;
+}
+
+.list-pager-btn {
+  width: auto;
+  min-width: var(--btn-height);
+  padding: var(--space-sm) var(--space-md);
+  color: var(--text-muted);
+  font-family: inherit;
+}
+
+.list-pager-btn:hover:not(:disabled) {
+  color: var(--text-main);
+}
+
+.list-pager-btn[aria-current="page"] {
+  color: var(--text-main);
+  border-color: var(--primary-color);
+  cursor: default;
+}
+
+.list-pager-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+  filter: none;
+}
+
+.list-pager-gap {
+  min-width: var(--space-md);
+  color: var(--text-muted);
+  text-align: center;
+}
+
+/* ==========================================================================
+   9. Set Brackets
+   ========================================================================== */
+
+/* One nesting level. Built like .url-row — a stack of rows with the top borders
+   collapsed and only the ends rounded — since it is the same kind of list: a
+   fixed set of things, each with its own controls, and nothing to add or
+   delete. The label flexes and the two columns on the right keep their width,
+   so the fields and the preview line up down the panel. */
+.bracket-row {
+  display: grid;
+  grid-template-columns: 1fr var(--btn-width) calc(var(--btn-width)*2);
+  align-items: center;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid var(--border-main);
+  border-top: 0;
+  background-color: var(--bg-input);
+}
+
+.bracket-row:first-child {
+  border-top: 1px solid var(--border-main);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.bracket-row:last-child {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.bracket-row:hover {
+  background-color: var(--bg-surface);
+}
+
+/* What the level is. The preview two columns over is the real explanation, so
+   the name only has to label the row. */
+.bracket-level {
+  font-size: 14px;
+  color: var(--text-main);
+}
+
+/* The pair, in one slot the width of a control, the way .symbol-text holds a
+   symbol's name and glyph: the two are one setting and belong together. */
+.bracket-inputs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+}
+
+.bracket-inputs input {
+  text-align: center;
+  font-size: 15px;
+}
+
+.bracket-inputs input:focus {
+  outline: none;
+  border-color: var(--primary-color);
+  z-index: 1;
+}
+
+/* The pair where it is actually seen — a subset's braces inside a Set's, the
+   deepest level's inside both — on the overlay's near-black rather than the
+   row's grey, because a brace is judged against the video it is drawn over.
+   Modelled on .symbol-preview, which does the same for a symbol's mark. */
+.bracket-preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
+  padding: 0 var(--space-sm);
+  background: #111;
+  border-radius: var(--radius);
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Both halves held to one size and one line box, for the reason
+   .symbol-preview-glyph is: a brace may be any character at all, and only a
+   pinned box keeps the font's per-character fallback from giving each its own
+   metric and knocking the word off the line. */
+.bracket-preview-word,
+.bracket-preview-glyph {
+  display: inline-block;
+  vertical-align: baseline;
+  font-size: 15px;
+  line-height: 18px;
+  height: 18px;
+}
+
+/* Everything but the row's own pair is context — the levels around it and the
+   words between — so it is drawn in the muted grey the overlay gives a bracket,
+   and only the two characters this row edits come forward. */
+.bracket-preview-glyph,
+.bracket-preview-word {
+  color: var(--text-muted);
+}
+
+.bracket-preview-glyph {
+  min-width: 8px;
+  text-align: center;
+}
+
+.bracket-preview-glyph.is-own {
+  color: var(--text-main);
+}
+
+/* ==========================================================================
+   10. Symbols Settings
+   ========================================================================== */
+
+/* One definition. Built like .url-row — a stack with the top borders collapsed
+   and only the ends rounded — but two rows tall: the controls on one line and
+   the description under them. */
+.symbol-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid var(--border-main);
+  border-top: 0;
+}
+
+.symbol-row:hover {
+  background: var(--bg-input);
+}
+
+.symbol-row:first-child {
+  border-top: 1px solid var(--border-main);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.symbol-row:last-child {
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+/* The controls: role, kind, the text field the kind decides, color, the Custom
+   swatch, the preview and Delete.
+   Flex rather than a grid because the number of controls varies with the row —
+   only a Custom one brings a swatch — so a fixed set of columns would either
+   strand an empty track on most rows or push Delete onto a line of its own on
+   the fullest ones. */
+.symbol-fields {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+}
+
+/* Every control keeps its width, so Delete lands in the same place on every row
+   whatever the preview beside it happens to be wide enough to show. The text
+   field is the only one that flexes, absorbing the difference. */
+.symbol-role {
+  flex: 0 0 calc((var(--btn-width) - var(--space-md)*3) - 30px);
+  text-align: center;
+}
+
+.symbol-kind,
+.symbol-color,
+.symbol-preview {
+  flex: 0 0 var(--btn-width);
+}
+
+/* The button name and, for an alphabetical symbol, the glyph it draws. Both
+   live in one slot the width of every other control, so the columns to the
+   right land in the same place whichever kind the row is. Seamed rather than
+   spaced: the two describe one thing, the way the accent select and its mora
+   input do a column over. */
+.symbol-text {
+  flex: 0 0 var(--btn-width);
+  display: flex;
+  gap: var(--space-md);
+}
+
+/* Just wide enough for the handful of characters a glyph may run to. It gives
+   up its left edge to the name beside it. */
+.symbol-text .symbol-glyph {
+  text-align: center;
+}
+
+/* Focus has to outrank the seam above, or the joined edge swallows the ring. */
+.symbol-text .symbol-glyph:focus,
+.symbol-text .symbol-name:focus {
+  border-color: var(--primary-color);
+  z-index: 1;
+}
+
+/* Custom is the only color choice bringing a swatch, and it takes its space
+   from the fields beside it rather than reserving a slot that would sit empty
+   on every other row. */
+.symbol-custom-color {
+  flex: 0 0 var(--btn-width);
+  width: 32px;
+  height: 32px;
+  padding: 0;
+}
+
+/* Leads the fields row. Only the grip drags — the row itself never does, or the
+   selects and inputs beside it could not be used. */
+.symbol-drag-grip {
+  width: 14px;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: grab;
+  user-select: none;
+}
+
+.symbol-drag-grip:active {
+  cursor: grabbing;
+}
+
+.symbol-row.is-dragging {
+  opacity: 0.4;
+}
+
+/* Where the dragged row would land. A line rather than a gap: the rows share
+   collapsed borders, and opening a real gap would shift the whole list. */
+.symbol-row.drop-before {
+  box-shadow: inset 0 2px 0 0 var(--primary-color);
+}
+
+.symbol-row.drop-after {
+  box-shadow: inset 0 -2px 0 0 var(--primary-color);
+}
+
+/* How the symbol will actually look, in the two places it appears. Sized and
+   seamed like one control so the pair reads as a single preview rather than as
+   two more fields; both halves take the symbol's color from updateDynamicCSS. */
+.symbol-preview {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  height: 32px;
+  background: #111;
+}
+
+.symbol-fields .symbol-preview {
+  border-radius: var(--radius);
+}
+
+/* The button the video popup draws, down to the neutral fill and the colored
+   outline it carries there. Its tokens are the overlay's, listed at the top of
+   this sheet for exactly this kind of shared piece. */
+.symbol-preview-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: var(--ab-bg-btn);
+  border: 1px solid var(--ab-border-cancel);
+  border-radius: var(--radius);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The mark drawn beside a word, shown against a stand-in word so the side it
+   lands on is visible. No border: on the page it is bare text, and a box around
+   it here would misrepresent it.
+   Deliberately not a flex container: the word and the glyph have to sit on one
+   shared baseline, and flex aligns boxes rather than baselines. Left as inline
+   flow, the two are in the same line box and the baseline comes for free —
+   which is what a mark does over a video, where it is inline text beside a
+   word. Centred with text-align and line-height instead. */
+.symbol-preview-mark {
+  flex: 1 1 32px;
+  text-align: center;
+  white-space: nowrap;
+  user-select: none;
+}
+
+/* Both halves of the mark, held to one size and one line box so neither can
+   grow a box of its own. Stated on both rather than inherited: a numeric
+   symbol's glyph is a subscript codepoint and an alphabetical one may be any
+   character at all, so the font's per-character fallback is free to hand each a
+   different metric unless the box around it is pinned.
+   vertical-align is explicit for the same reason — an inline-block defaults to
+   its own baseline, and only saying so keeps the two locked together. */
+.symbol-preview-word,
+.symbol-preview-glyph {
+  display: inline-block;
+  vertical-align: baseline;
+  font-family: inherit;
+  font-size: 15px;
+  line-height: 18px;
+  height: 18px;
+}
+
+/* The stand-in word. Deliberately not the symbol's color — on the page the
+   color belongs to the mark, and tinting the word here would suggest a symbol
+   recolors whatever it attaches to. */
+.symbol-preview-word {
+  color: var(--text-muted);
+}
+
+/* The mark itself, in the symbol's own color from updateDynamicCSS. Flush
+   against the word, as it renders over a video. */
+.symbol-preview-glyph {
+  min-width: 8px;
+  text-align: center;
+}
+
+/* The filter tick, under the grip. Drawn rather than left native so it can be
+   the page's own grey rounded square instead of the platform's blue-and-white
+   one, which reads as a light-theme control on this background. */
+.symbol-filter-check,
+.list-filter-check {
+  appearance: none;
+  -webkit-appearance: none;
+  /* Fixed both ways: as a flex item of the fields row it would otherwise be
+     stretched to the height of the controls beside it. */
+  flex: 0 0 15px;
+  align-self: center;
+  height: 15px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+/* A ticked filter is narrowing the list below, so it takes the accent color
+   the page uses everywhere else for an active control. */
+.symbol-filter-check:checked,
+.list-filter-check:checked {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.symbol-filter-check:checked::after,
+.list-filter-check:checked::after {
+  content: "✓";
+  display: block;
+  color: #ffffff;
+  font-size: 12px;
+  line-height: 14px;
+  text-align: center;
+}
+
+.symbol-delete {
+  flex: 0 0 calc(var(--btn-width) - var(--space-md) - 1px);
+  padding: 6px var(--space-sm);
+}
+
+/* The description, which doubles as the tooltip on every mark this symbol
+   draws. Read-only until the ✎ is pressed: both states live in the DOM at once
+   and this class decides which one shows, so opening the editor costs no render
+   and closing it cannot disturb the row. */
+.symbol-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-sm);
+}
+
+/* The stored text, on one line with the button that opens it. Wraps rather than
+   ellipsises: a description is meant to hold several lines, and the resting
+   state should show them. */
+.symbol-note-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-sm) 0;
+  color: var(--text-main);
+  font-size: var(--font-base);
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Nothing written yet, so the line carries the same prompt the textarea's
+   placeholder does — and reads as a prompt rather than as content. */
+.symbol-note-text.is-empty {
+  color: var(--text-muted);
+  font-style: italic;
+}
+
+/* Sized like the row's other small controls rather than like .btn, which
+   stretches to fill a grid cell it does not sit in here. */
+.symbol-note-edit {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  background: var(--bg-input);
+  color: var(--text-muted);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  font-size: var(--font-base);
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.symbol-note-edit:hover {
+  filter: brightness(1.4);
+}
+
+/* Resizable vertically only, like the note editor's textarea it is modelled on
+   — a wider box would push past the row it sits in. */
+.symbol-description {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--space-sm);
+  background: var(--bg-body);
+  color: var(--text-main);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: var(--font-base);
+  resize: vertical;
+  min-height: 32px;
+}
+
+/* Save and Cancel, stacked so the pair takes the width of one control however
+   tall the textarea is dragged. */
+.symbol-note-actions {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.symbol-note-actions button {
+  width: calc(var(--btn-width) - var(--space-md));
+  height: 32px;
+  padding: 0;
+  background: var(--bg-surface);
+  color: var(--text-main);
+  border: 1px solid var(--border-main);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-family: inherit;
+  cursor: pointer;
+  transition: filter 0.15s;
+}
+
+.symbol-note-actions button:hover {
+  filter: brightness(1.15);
+}
+
+/* Which half shows. Editing swaps the read-only line and its ✎ for the textarea
+   and its buttons. */
+.symbol-description,
+.symbol-note-actions {
+  display: none;
+}
+
+.symbol-note.is-editing .symbol-note-text,
+.symbol-note.is-editing .symbol-note-edit {
+  display: none;
+}
+
+.symbol-note.is-editing .symbol-description {
+  display: block;
+  min-height: 74px;
+}
+
+.symbol-note.is-editing .symbol-note-actions {
+  display: flex;
+}
+
+.symbol-glyph:focus,
+.symbol-name:focus,
+.symbol-description:focus {
+  outline: none;
+  border-color: var(--primary-color);
+}
+
+/* Matches .url-add-row: the button sits alone under the list it adds to. */
+.symbol-add-row {
+  display: grid;
+  grid-template-columns: 1fr calc(var(--btn-width)*2 + var(--space-md));
+  gap: var(--space-md);
+}
+
+#symbol-rows-wrapper:has(.symbol-row)+.symbol-add-row {
+  margin-top: var(--space-md);
+}
+
+.ab-note-panel {
+  background: var(--bg-body);
+  border-radius: var(--radius);
+  padding: var(--space-md);
+  width: min(720px, 90vw);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+.ab-note-title {
+  color: var(--text-muted);
+  font-size: 14px;
+  height: 20px;
+}
+
+/* The word the note belongs to, shown in the heading so a note opened from a
+   long list cannot be attached to the wrong row by mistake. */
+.ab-note-word {
+  color: var(--text-main);
+}
+
+.ab-note-panel textarea {
+  background: var(--bg-input);
+  color: var(--text-main);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  padding: var(--space-md);
+  font-family: inherit;
+  font-size: 14px;
+  /* Vertical only: a wider box would push past the panel it sits in */
+  resize: vertical;
+  min-height: 240px;
+}
+
+.ab-note-panel textarea:focus {
+  outline: none;
+}
+
+.ab-note-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-md);
+}
+
+/* Sized like the row's Save/Cancel pair rather than like .btn, which stretches
+   to fill a grid cell this panel does not sit in. */
+.ab-note-actions button {
+  background: var(--bg-input);
+  color: #aaaaaa;
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  padding: 6px 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.ab-note-actions button:hover {
+  filter: brightness(1.3);
+}
+
+.ab-note-actions button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  filter: none;
+}
+
+/* ==========================================================================
+   9. Example Sentences
+   ========================================================================== */
+
+/* The count in a word's row doubles as the way into its examples, so it has to
+   read as something you can press. It keeps the muted color it has always had
+   — it is still first of all a number — and says the rest with the cursor and
+   an underline that only appears under the pointer. */
+.col-count[data-count-word] {
+  cursor: pointer;
+  text-decoration: underline dotted transparent;
+  text-underline-offset: 2px;
+  transition: color 0.15s, text-decoration-color 0.15s;
+}
+
+.col-count[data-count-word]:hover {
+  color: var(--text-main);
+  text-decoration-color: currentColor;
+}
+
+#ab-sentence-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: none;
+  background: rgba(0, 0, 0, 0.45);
+  align-items: center;
+  justify-content: center;
+}
+
+#ab-sentence-viewer.is-open {
+  display: flex;
+}
+
+.ab-sentence-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  max-height: 45vh;
+  overflow-y: auto;
+  font-size: var(--sentence-font-size);
+  line-height: 1.6;
+}
+
+.ab-sentence-item {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding: var(--space-md);
+  border: 1px solid var(--border-input);
+  border-radius: var(--radius);
+  word-break: break-word;
+}
+
+.ab-sentence-text {
+  min-width: 0;
+}
+
+.ab-sentence-date {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.ab-sentence-empty {
+  padding: var(--space-md) 0;
+  font-size: 14px;
+  color: var(--text-muted);
+}
+
+/* The switch and its label, divided off from the sentences above by the same
+   border the list items carry. */
+.ab-sentence-auto {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.ab-sentence-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-md);
+}
+
+.ab-sentence-head .ab-note-title {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ab-sentence-head .ab-sentence-auto {
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--space-md);
+  white-space: nowrap;
+}
+
+.ab-sentence-auto-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+  color: var(--text-main);
+  font-size: 14px;
+  cursor: pointer;
+}
+
+/* Built like .symbol-filter-check — a native checkbox with its appearance
+   dropped and repainted in the page's tokens — but drawn as a sliding switch,
+   since this one is a setting that stays on rather than a filter being tried. */
+.ab-sentence-switch,
+.conj-switch {
+  appearance: none;
+  -webkit-appearance: none;
+  flex: 0 0 40px;
+  width: 40px;
+  height: 22px;
+  position: relative;
+  align-self: center;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-input);
+  border-radius: 11px;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.ab-sentence-switch::after,
+.conj-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  background: var(--text-muted);
+  border-radius: 50%;
+  transition: transform 0.15s, background 0.15s;
+}
+
+.ab-sentence-switch:checked,
+.conj-switch:checked {
+  background: var(--primary-color);
+  border-color: var(--primary-color);
+}
+
+.ab-sentence-switch:checked::after,
+.conj-switch:checked::after {
+  background: #ffffff;
+  transform: translateX(18px);
+}
+
+.ab-sentence-switch:focus-visible,
+.conj-switch:focus-visible {
+  outline: 1px solid var(--primary-color);
+  outline-offset: 2px;
+}
+
+
+/* ==========================================================================
+   10. Import / Export
+   ========================================================================== */
+
+/* The file input the Import button clicks for the user. Hidden by class rather
+   than by a style attribute, like everything else on this page. */
+.hidden-control {
+  display: none;
+}
+
+body>#ab-conj-toast {
+  z-index: 99;
+}

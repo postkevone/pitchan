@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="utf-8">
+  <title>Live Preview</title>
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="../conjugator/panel.css">
+  <link rel="stylesheet" href="preview.css">
+</head>
+
+<body>
+
+  <main class="preview-page">
+
+    <section class="editor-pane">
+      <textarea id="preview-input" class="preview-input" spellcheck="false"
+        placeholder="Type or paste a line here to see how it is parsed."></textarea>
+
+      <div class="preview-toolbar">
+        <button type="button" id="opt-sentences" class="preview-btn">Update entry sentences</button>
+
+        <label class="field" for="opt-font-size">
+          <input type="number" id="opt-font-size" class="field-input" min="8" max="120" step="1" value="64">
+          <span class="field-unit">px</span>
+        </label>
+
+        <span class="segmented" id="opt-align">
+          <label class="segment">
+            <input type="radio" name="preview-align" class="segment-check" value="left">Left
+          </label>
+          <label class="segment">
+            <input type="radio" name="preview-align" class="segment-check" value="center" checked>Center
+          </label>
+          <label class="segment">
+            <input type="radio" name="preview-align" class="segment-check" value="right">Right
+          </label>
+        </span>
+      </div>
+    </section>
+
+    <section class="preview-pane">
+      <div class="asbplayer-subtitles-container-bottom">
+        <div id="preview-output" class="asbplayer-subtitles align-center"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="../database/shards.js"></script>
+  <script src="../database/word-store.js"></script>
+  <script src="../database/conjugation-store.js"></script>
+  <script src="../database/sentence-store.js"></script>
+  <script src="../content/constants.js"></script>
+  <script src="../conjugator/registry.js"></script>
+  <script src="../conjugator/godan-endings.js"></script>
+  <script src="../conjugator/rules/godan-heiban-a.js"></script>
+  <script src="../conjugator/rules/godan-heiban-b.js"></script>
+  <script src="../conjugator/rules/godan-kifuku-a.js"></script>
+  <script src="../conjugator/rules/godan-kifuku-b.js"></script>
+  <script src="../conjugator/rules/godan-kifuku-s.js"></script>
+  <script src="../conjugator/rules/ichidan-heiban.js"></script>
+  <script src="../conjugator/rules/ichidan-kifuku-a.js"></script>
+  <script src="../conjugator/rules/ichidan-kifuku-b.js"></script>
+  <script src="../conjugator/rules/ichidan-kifuku-s.js"></script>
+  <script src="../conjugator/rules/aru.js"></script>
+  <script src="../conjugator/rules/kuru.js"></script>
+  <script src="../conjugator/rules/suru-heiban.js"></script>
+  <script src="../conjugator/rules/suru-kifuku.js"></script>
+  <script src="../conjugator/rules/adjective-heiban-3.js"></script>
+  <script src="../conjugator/rules/adjective-heiban-4.js"></script>
+  <script src="../conjugator/rules/adjective-kifuku-2.js"></script>
+  <script src="../conjugator/rules/adjective-kifuku-3.js"></script>
+  <script src="../conjugator/rules/adjective-kifuku-4.js"></script>
+  <script src="../conjugator/rules/adjective-kifuku-shii.js"></script>
+  <script src="../conjugator/rules/adjective-kifuku-s.js"></script>
+  <script src="../conjugator/rules/adjective-sugiru.js"></script>
+  <script src="../conjugator/rules/chau-heiban.js"></script>
+  <script src="../conjugator/rules/chau-kifuku.js"></script>
+  <script src="../conjugator/rules/toku-heiban.js"></script>
+  <script src="../conjugator/rules/toku-kifuku.js"></script>
+  <script src="../conjugator/cell-exceptions.js"></script>
+  <script src="../conjugator/engine.js"></script>
+  <script src="../conjugator/report.js"></script>
+  <script src="../content/inflective-editor.js"></script>
+  <script src="../content/match-picker.js"></script>
+  <script src="../content/settings.js"></script>
+  <script src="../content/style-manager.js"></script>
+  <script src="../content/pitch-storage.js"></script>
+  <script src="../content/subtitle-scanner.js"></script>
+  <script src="../content/note-editor.js"></script>
+  <script src="../content/pitch-ui.js"></script>
+  <script src="preview.js"></script>
+</body>
+
+</html>
